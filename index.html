@@ -826,6 +826,10 @@ desenharIniciar();
 relogio();
 setInterval(relogio, 10000);
 setTimeout(()=> document.getElementById("boot").classList.add("off"), 2200);
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 </script>
 </body>
 </html>
