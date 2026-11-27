@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0f1a">
+<title>Virtual PC</title>
+<style>
+:root{
+  --accent:#7c3aed;
+  --accent2:#a855f7;
+  --bg:#0b0f1a;
+  --glass:rgba(20,24,38,.78);
+  --glass2:rgba(30,35,55,.92);
+  --line:rgba(255,255,255,.10);
+  --txt:#eef0f7;
+  --dim:#a2a8bd;
+  --taskbar:rgba(14,17,28,.82);
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#05070d;color:var(--txt)}
+#boot{position:fixed;inset:0;background:#05070d;display:grid;place-items:center;z-index:9999;transition:opacity .5s}
+#boot .logo{font-size:54px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--accent),#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#boot .sub{margin-top:8px;color:var(--dim);font-size:13px;text-align:center}
+#boot .bar{margin:22px auto 0;width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#38bdf8);animation:load 1.6s ease forwards}
+@keyframes load{to{width:100%}}
+
+#desktop{position:fixed;inset:0;background-size:cover;background-position:center;transition:background .4s}
+#desktop::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 70% 10%,rgba(124,58,237,.22),transparent 60%),radial-gradient(700px 400px at 20% 90%,rgba(56,189,248,.16),transparent 60%);pointer-events:none}
+
+/* ícones do desktop */
+#icons{position:absolute;top:16px;left:16px;display:grid;grid-template-columns:repeat(auto-fill,86px);gap:6px;max-height:calc(100% - 120px);z-index:1}
+.icon{width:86px;padding:10px 6px;border-radius:12px;text-align:center;cursor:pointer;user-select:none;transition:.15s}
+.icon:hover,.icon:active{background:rgba(255,255,255,.10)}
+.icon .em{font-size:26px;line-height:1}
+.icon .nm{font-size:11px;margin-top:6px;color:#e8eaf2;text-shadow:0 1px 3px rgba(0,0,0,.8);word-break:break-word}
+
+/* janelas */
+.win{position:absolute;min-width:280px;min-height:180px;background:var(--glass2);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(18px);animation:pop .16s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.win.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 60px)!important;border-radius:0}
+.title{display:flex;align-items:center;gap:8px;padding:9px 10px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);cursor:grab;user-select:none;touch-action:none}
+.title .t{font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title .em{font-size:14px}
+.btns{display:flex;gap:6px}
+.wb{width:26px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#dfe3ee;font-size:12px;cursor:pointer;display:grid;place-items:center}
+.wb:hover{background:rgba(255,255,255,.18)}
+.wb.close:hover{background:#e11d48;color:#fff}
+.body{flex:1;overflow:auto;position:relative;font-size:14px}
+
+/* barra de tarefas */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--taskbar);backdrop-filter:blur(22px);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 8px;z-index:5000}
+#startBtn{width:44px;height:40px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(124,58,237,.5)}
+#tasks{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+#tasks::-webkit-scrollbar{display:none}
+.task{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid transparent;font-size:12px;cursor:pointer;white-space:nowrap;color:#dfe3ee}
+.task.ativo{background:rgba(124,58,237,.28);border-color:rgba(168,85,247,.5)}
+#tray{display:flex;align-items:center;gap:10px;color:#cfd4e4;font-size:12px;padding-right:4px}
+#clock{font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
+#clock b{display:block;font-size:12px}
+#clock span{font-size:10px;color:var(--dim)}
+
+/* menu iniciar */
+#start{position:fixed;left:8px;bottom:64px;width:min(420px,calc(100vw - 16px));max-height:min(520px,calc(100vh - 90px));background:var(--glass2);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(24px);box-shadow:0 30px 70px rgba(0,0,0,.6);padding:14px;display:none;z-index:6000;overflow:auto}
+#start.on{display:block;animation:pop .14s ease}
+#start h4{margin:4px 4px 10px;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+#startGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.sitem{padding:12px 6px;border-radius:10px;text-align:center;cursor:pointer;transition:.15s}
+.sitem:hover,.sitem:active{background:rgba(255,255,255,.10)}
+.sitem .em{font-size:24px}
+.sitem .nm{font-size:11px;margin-top:5px;color:#e6e9f3}
+#startFoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+#startFoot button{border:0;background:rgba(255,255,255,.08);color:#dfe3ee;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px}
+
+/* apps */
+.pad{padding:14px}
+textarea,input,select{font-family:inherit}
+.np{width:100%;height:100%;border:0;outline:none;resize:none;background:#0f1320;color:#e8ebf5;padding:14px;font-size:14px;line-height:1.55;font-family:ui-monospace,Consolas,monospace}
+.calc{display:grid;grid-template-rows:auto 1fr;height:100%}
+.calc .disp{padding:18px 16px;text-align:right;font-size:30px;font-variant-numeric:tabular-nums;background:#0d1120;border-bottom:1px solid var(--line);overflow:hidden}
+.calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.calc button{border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#eef0f7;font-size:17px;padding:14px 0;cursor:pointer;transition:.12s}
+.calc button:active{transform:scale(.96);background:rgba(255,255,255,.16)}
+.calc .op{background:rgba(124,58,237,.30)}
+.calc .eq{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.calc .cl{background:rgba(225,29,72,.30)}
+.paint{display:flex;flex-direction:column;height:100%}
+.paint .tools{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.paint .sw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.paint .sw.on{border-color:#fff;transform:scale(1.12)}
+.paint canvas{flex:1;background:#fff;touch-action:none;cursor:crosshair;width:100%}
+.files{display:flex;height:100%}
+.files .side{width:132px;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.02)}
+.files .side button{border:0;background:transparent;color:#cfd4e4;text-align:left;padding:8px;border-radius:8px;cursor:pointer;font-size:12px}
+.files .side button:hover{background:rgba(255,255,255,.08)}
+.files .list{flex:1;padding:10px;overflow:auto}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px}
+.frow:hover{background:rgba(255,255,255,.07)}
+.term{height:100%;background:#07090f;color:#c8f7d4;font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:12px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+.term input{background:transparent;border:0;outline:none;color:#c8f7d4;font-family:inherit;font-size:13px;width:80%}
+.settings .row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);gap:12px}
+.settings .row span{font-size:13px;color:#dfe3ee}
+.wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:8px 0}
+.wall{height:52px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+.wall.on{border-color:#fff}
+.accents{display:flex;gap:8px}
+.acc{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.acc.on{border-color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;cursor:pointer;border:1px solid transparent}
+.chip.on{border-color:var(--accent2);background:rgba(124,58,237,.25)}
+.tip{color:var(--dim);font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div>
+    <div class="logo">VirtualPC</div>
+    <div class="sub">iniciando o sistema…</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<div id="desktop">
+  <div id="icons"></div>
+</div>
+
+<div id="taskbar">
+  <button id="startBtn" title="Iniciar">▦</button>
+  <div id="tasks"></div>
+  <div id="tray">
+    <span id="net">📶</span>
+    <span id="bat">🔋</span>
+    <div id="clock"><b>--:--</b><span>--/--/----</span></div>
+  </div>
+</div>
+
+<div id="start">
+  <h4>Aplicativos</h4>
+  <div id="startGrid"></div>
+  <div id="startFoot">
+    <span id="userTag">👤 usuário</span>
+    <button id="btnReiniciar">Reiniciar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------------------------------------------------------- estado */
+const LS = {
+  get(k, def){ try{ const v = localStorage.getItem("vpc_"+k); return v===null?def:JSON.parse(v); }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem("vpc_"+k, JSON.stringify(v)); }catch(e){} }
+};
+
+const WALLS = [
+  "linear-gradient(135deg,#0f172a,#1e293b 45%,#312e81)",
+  "linear-gradient(135deg,#111827,#4c1d95 55%,#7c3aed)",
+  "radial-gradient(1200px 700px at 20% 20%,#0ea5e9,#0f172a 60%)",
+  "linear-gradient(135deg,#042f2e,#065f46 50%,#0b7285)",
+  "linear-gradient(135deg,#1f2937,#111827 40%,#7f1d1d)",
+  "linear-gradient(135deg,#0b1020,#1b1440 45%,#2b1055)"
+];
+const ACCENTS = ["#7c3aed","#2563eb","#059669","#e11d48","#f59e0b","#06b6d4"];
+
+let state = {
+  wallpaper: LS.get("wall", 0),
+  accent: LS.get("accent", "#7c3aed"),
+  files: LS.get("files", [
+    {name:"Documentos", type:"pasta", parent:null},
+    {name:"Imagens", type:"pasta", parent:null},
+    {name:"leia-me.txt", type:"arquivo", parent:null, content:"Bem-vindo ao Virtual PC!\n\nEdite este arquivo no Bloco de Notas e ele fica salvo no seu aparelho."}
+  ]),
+  notes: LS.get("notes", "")
+};
+
+/* ---------------------------------------------------------------- util */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt!==undefined) e.textContent = txt; return e; };
+
+function aplicarTema(){
+  document.documentElement.style.setProperty("--accent", state.accent);
+  document.documentElement.style.setProperty("--accent2", clarear(state.accent, 22));
+  $("desktop").style.background = WALLS[state.wallpaper] || WALLS[0];
+  $("desktop").style.backgroundSize = "cover";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", state.accent);
+}
+function clarear(hex, q){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)+q, g=((n>>8)&255)+q, b=(n&255)+q;
+  r=Math.min(255,r); g=Math.min(255,g); b=Math.min(255,b);
+  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+
+/* ---------------------------------------------------------------- janelas */
+let zTop = 100;
+const abertas = new Map();   // appId -> {win, btn}
+
+function criarJanela(app){
+  if(abertas.has(app.id)){
+    const w = abertas.get(app.id).win;
+    if(w.classList.contains("min")) { w.classList.remove("min"); w.style.display="flex"; }
+    focar(app.id);
+    return w;
+  }
+  const win = el("div","win");
+  const mobile = window.innerWidth < 720;
+  const w = Math.min(app.w||520, window.innerWidth-24);
+  const h = Math.min(app.h||400, window.innerHeight-120);
+  win.style.width = w+"px";
+  win.style.height = h+"px";
+  win.style.left = Math.max(12, Math.round((window.innerWidth - w)/2) + (abertas.size*18)) + "px";
+  win.style.top  = Math.max(12, Math.round((window.innerHeight - h - 56)/2) + (abertas.size*14)) + "px";
+  win.style.zIndex = ++zTop;
+
+  const title = el("div","title");
+  title.innerHTML = '<span class="em">'+app.em+'</span><span class="t">'+app.nome+'</span>';
+  const btns = el("div","btns");
+  const bMin = el("button","wb","—"), bMax = el("button","wb","▢"), bCls = el("button","wb close","✕");
+  bMin.title="Minimizar"; bMax.title="Maximizar"; bCls.title="Fechar";
+  btns.append(bMin,bMax,bCls);
+  title.appendChild(btns);
+
+  const body = el("div","body");
+  win.append(title, body);
+  document.body.appendChild(win);
+
+  bCls.onclick = e => { e.stopPropagation(); fechar(app.id); };
+  bMin.onclick = e => { e.stopPropagation(); minimizar(app.id); };
+  bMax.onclick = e => { e.stopPropagation(); win.classList.toggle("max"); };
+  win.addEventListener("pointerdown", () => focar(app.id));
+  title.addEventListener("pointerdown", ev => arrastar(ev, win));
+
+  // botão na barra
+  const btn = el("div","task ativo");
+  btn.innerHTML = '<span>'+app.em+'</span><span>'+app.nome+'</span>';
+  btn.onclick = () => {
+    const w2 = abertas.get(app.id);
+    if(!w2) return;
+    if(w2.win.classList.contains("min") || w2.win.style.zIndex != zTop){
+      w2.win.classList.remove("min"); w2.win.style.display="flex"; focar(app.id);
+    } else {
+      minimizar(app.id);
+    }
+  };
+  $("tasks").appendChild(btn);
+
+  abertas.set(app.id, {win, btn});
+  focar(app.id);
+  app.build(body);
+  return win;
+}
+
+function focar(id){
+  const item = abertas.get(id);
+  if(!item) return;
+  item.win.style.zIndex = ++zTop;
+  abertas.forEach((v,k) => v.btn.classList.toggle("ativo", k===id));
+}
+function minimizar(id){
+  const it = abertas.get(id); if(!it) return;
+  it.win.classList.add("min"); it.win.style.display = "none";
+  it.btn.classList.remove("ativo");
+}
+function fechar(id){
+  const it = abertas.get(id); if(!it) return;
+  it.win.remove(); it.btn.remove(); abertas.delete(id);
+}
+function fecharTodas(){ Array.from(abertas.keys()).forEach(fechar); }
+
+function arrastar(ev, win){
+  if(win.classList.contains("max")) return;
+  const rect = win.getBoundingClientRect();
+  const ox = ev.clientX - rect.left, oy = ev.clientY - rect.top;
+  const move = e => {
+    let x = e.clientX - ox, y = e.clientY - oy;
+    x = Math.max(-rect.width+80, Math.min(window.innerWidth-80, x));
+    y = Math.max(0, Math.min(window.innerHeight-90, y));
+    win.style.left = x+"px"; win.style.top = y+"px";
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+/* ---------------------------------------------------------------- apps */
+const APPS = [
+  {
+    id:"notas", nome:"Bloco de Notas", em:"📝", w:520, h:420,
+    build(body){
+      const ta = el("textarea","np");
+      ta.value = state.notes || "";
+      ta.placeholder = "Escreva aqui…";
+      ta.addEventListener("input", () => { state.notes = ta.value; LS.set("notes", ta.value); });
+      body.appendChild(ta);
+    }
+  },
+  {
+    id:"calc", nome:"Calculadora", em:"🧮", w:320, h:460,
+    build(body){
+      const wrap = el("div","calc");
+      const disp = el("div","disp","0");
+      const keys = el("div","keys");
+      const teclas = [
+        ["C","cl"],["±",""],["%",""],["÷","op"],
+        ["7",""],["8",""],["9",""],["×","op"],
+        ["4",""],["5",""],["6",""],["−","op"],
+        ["1",""],["2",""],["3",""],["+","op"],
+        ["0",""],["." ,""],["⌫",""],["=","eq"]
+      ];
+      let atual = "0", anterior = null, op = null, novo = true;
+      const mostra = () => disp.textContent = atual.length > 12 ? Number(atual).toPrecision(10) : atual;
+      const calc = (a,b,o) => o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:o==="÷"?(b===0?NaN:a/b):b;
+      teclas.forEach(([t,cls]) => {
+        const b = el("button",cls,t);
+        b.onclick = () => {
+          if(t === "C"){ atual="0"; anterior=null; op=null; novo=true; }
+          else if(t === "⌫"){ atual = atual.length>1 ? atual.slice(0,-1) : "0"; }
+          else if(t === "±"){ atual = atual.startsWith("-") ? atual.slice(1) : "-"+atual; }
+          else if(t === "%"){ atual = String(Number(atual)/100); }
+          else if("+−×÷".includes(t)){
+            if(op && !novo){ atual = String(calc(Number(anterior), Number(atual), op)); }
+            anterior = atual; op = t; novo = true;
+          } else if(t === "="){
+            if(op){ atual = String(calc(Number(anterior), Number(atual), op)); op=null; novo=true; }
+          } else {
+            if(novo){ atual = (t==="." ? "0." : t); novo = false; }
+            else if(!(t==="." && atual.includes("."))) atual += t;
+          }
+          if(atual !== "NaN" && atual !== "Infinity") mostra(); else { atual="0"; mostra(); }
+        };
+        keys.appendChild(b);
+      });
+      wrap.append(disp, keys);
+      body.appendChild(wrap);
+    }
+  },
+  {
+    id:"paint", nome:"Paint", em:"🎨", w:620, h:500,
+    build(body){
+      const wrap = el("div","paint");
+      const tools = el("div","tools");
+      const cores = ["#111827","#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7","#ffffff"];
+      let cor = "#111827", esp = 4;
+      cores.forEach((c,i) => {
+        const s = el("div","sw"+(i===0?" on":""));
+        s.style.background = c;
+        s.onclick = () => { cor = c; tools.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); s.classList.add("on"); };
+        tools.appendChild(s);
+      });
+      const range = el("input"); range.type="range"; range.min=1; range.max=26; range.value=4;
+      range.style.width = "110px";
+      range.oninput = () => esp = Number(range.value);
+      const limpar = el("button","chip","Limpar");
+      const baixar = el("button","chip","Baixar PNG");
+      tools.append(range, limpar, baixar);
+      const cv = el("canvas");
+      wrap.append(tools, cv);
+      body.appendChild(wrap);
+
+      const ctx = cv.getContext("2d");
+      function ajustar(){
+        const r = cv.getBoundingClientRect();
+        const img = ctx.getImageData(0,0,cv.width||1,cv.height||1);
+        cv.width = Math.max(1, r.width); cv.height = Math.max(1, r.height);
+        ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+        try{ ctx.putImageData(img,0,0); }catch(e){}
+      }
+      setTimeout(ajustar, 30);
+      let desenhando = false, lx=0, ly=0;
+      const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+      cv.addEventListener("pointerdown", e => { desenhando=true; [lx,ly]=pos(e); cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", e => {
+        if(!desenhando) return;
+        const [x,y] = pos(e);
+        ctx.strokeStyle = cor; ctx.lineWidth = esp; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(x,y); ctx.stroke();
+        lx=x; ly=y;
+      });
+      cv.addEventListener("pointerup", () => desenhando=false);
+      cv.addEventListener("pointerleave", () => desenhando=false);
+      limpar.onclick = () => { ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height); };
+      baixar.onclick = () => {
+        const a = document.createElement("a");
+        a.download = "desenho.png"; a.href = cv.toDataURL("image/png"); a.click();
+      };
+    }
+  },
+  {
+    id:"files", nome:"Explorador", em:"📁", w:600, h:420,
+    build(body){
+      const wrap = el("div","files");
+      const side = el("div","side");
+      const list = el("div","list");
+      wrap.append(side, list);
+      body.appendChild(wrap);
+      let atual = null;
+
+      const pastaBtn = el("button",null,"🏠 Início");
+      pastaBtn.onclick = () => { atual = null; render(); };
+      const novoArq = el("button",null,"📄 Novo arquivo");
+      const novaPasta = el("button",null,"📁 Nova pasta");
+      side.append(pastaBtn, novoArq, novaPasta);
+
+      function salvar(){ LS.set("files", state.files); }
+      function render(){
+        list.innerHTML = "";
+        const itens = state.files.filter(f => f.parent === atual);
+        if(!itens.length){
+          list.appendChild(el("div","tip","Pasta vazia. Crie um arquivo ou uma pasta no menu da esquerda."));
+        }
+        itens.forEach(f => {
+          const row = el("div","frow");
+          row.innerHTML = '<span>'+(f.type==="pasta"?"📁":"📄")+'</span><span>'+f.name+'</span>';
+          row.onclick = () => {
+            if(f.type === "pasta"){ atual = f.name; render(); }
+            else {
+              criarJanela({
+                id:"notas_"+f.name, nome:f.name, em:"📄", w:480, h:380,
+                build(b){
+                  const ta = el("textarea","np"); ta.value = f.content || "";
+                  ta.addEventListener("input", () => { f.content = ta.value; salvar(); });
+                  b.appendChild(ta);
+                }
+              });
+            }
+          };
+          row.oncontextmenu = e => {
+            e.preventDefault();
+            if(confirm("Apagar "+f.name+"?")){
+              state.files = state.files.filter(x => x !== f);
+              state.files.forEach(x => { if(x.parent === f.name) x.parent = atual; });
+              salvar(); render();
+            }
+          };
+          list.appendChild(row);
+        });
+      }
+      novoArq.onclick = () => {
+        const nome = prompt("Nome do arquivo:", "novo.txt");
+        if(!nome) return;
+        state.files.push({name:nome, type:"arquivo", parent:atual, content:""});
+        salvar(); render();
+      };
+      novaPasta.onclick = () => {
+        const nome = prompt("Nome da pasta:", "Nova pasta");
+        if(!nome) return;
+        state.files.push({name:nome, type:"pasta", parent:atual});
+        salvar(); render();
+      };
+      render();
+    }
+  },
+  {
+    id:"term", nome:"Terminal", em:"⌨️", w:600, h:400,
+    build(body){
+      const term = el("div","term");
+      const out = el("div");
+      const line = el("div");
+      const prompt = el("span",null,"user@virtualpc:~$ ");
+      const input = el("input");
+      line.append(prompt, input);
+      term.append(out, line);
+      body.appendChild(term);
+
+      const print = t => { out.appendChild(el("div",null,t)); term.scrollTop = term.scrollHeight; };
+      print("Virtual PC Terminal v1.0");
+      print("Digite 'help' para ver os comandos.");
+
+      const cmds = {
+        help(){ print("Comandos: help, dir, cd <pasta>, mkdir <nome>, echo <texto>, calc <conta>, date, whoami, ver, open <app>, cls, clear, reboot"); },
+        dir(){ const itens = state.files.filter(f=>f.parent===null).map(f=>(f.type==="pasta"?"[DIR] ":"      ")+f.name); print(itens.length?itens.join("\n"):"(vazio)"); },
+        mkdir(a){ if(!a) return print("uso: mkdir <nome>"); state.files.push({name:a,type:"pasta",parent:null}); LS.set("files",state.files); print("pasta criada: "+a); },
+        echo(a){ print(a || ""); },
+        calc(a){ try{ const r = Function("return ("+a.replace(/[^0-9+\-*/(). ]/g,"")+")")(); print(a+" = "+r); }catch(e){ print("conta inválida"); } },
+        date(){ print(new Date().toLocaleString("pt-BR")); },
+        whoami(){ print("usuario"); },
+        ver(){ print("Virtual PC 1.0 · engine web · build 2026.11"); },
+        open(a){ const app = APPS.find(x=>x.id===a || x.nome.toLowerCase()===String(a).toLowerCase()); if(app){ criarJanela(app); print("abrindo "+app.nome); } else print("app não encontrado: "+a); },
+        cls(){ out.innerHTML=""; }, clear(){ out.innerHTML=""; },
+        reboot(){ location.reload(); }
+      };
+      input.addEventListener("keydown", e => {
+        if(e.key !== "Enter") return;
+        const linha = input.value.trim();
+        input.value = "";
+        print("user@virtualpc:~$ " + linha);
+        const [cmd, ...resto] = linha.split(" ");
+        if(!cmd) return;
+        if(cmds[cmd]) cmds[cmd](resto.join(" "));
+        else print("comando não encontrado: "+cmd);
+      });
+      setTimeout(()=>input.focus(), 200);
+      term.onclick = () => input.focus();
+    }
+  },
+  {
+    id:"config", nome:"Configurações", em:"⚙️", w:520, h:480,
+    build(body){
+      const wrap = el("div","pad settings");
+      wrap.appendChild(el("div","tip","Papel de parede"));
+      const wg = el("div","wallgrid");
+      WALLS.forEach((w,i) => {
+        const d = el("div","wall"+(i===state.wallpaper?" on":""));
+        d.style.background = w;
+        d.onclick = () => { state.wallpaper = i; LS.set("wall", i); aplicarTema(); wg.querySelectorAll(".wall").forEach(x=>x.classList.remove("on")); d.classList.add("on"); };
+        wg.appendChild(d);
+      });
+      wrap.appendChild(wg);
+      wrap.appendChild(el("div","tip","Cor de destaque"));
+      const ac = el("div","accents");
+      ACCENTS.forEach(c => {
+        const d = el("div","acc"+(c===state.accent?" on":""));
+        d.style.background = c;
+        d.onclick = () => { state.accent = c; LS.set("accent", c); aplicarTema(); ac.querySelectorAll(".acc").forEach(x=>x.classList.remove("on")); d.classList.add("on"); };
+        ac.appendChild(d);
+      });
+      wrap.appendChild(ac);
+
+      const info = el("div","row");
+      info.innerHTML = "<span>Sistema</span><span>Virtual PC 1.0</span>";
+      const info2 = el("div","row");
+      info2.innerHTML = "<span>Armazenamento</span><span>"+state.files.length+" itens</span>";
+      const info3 = el("div","row");
+      info3.innerHTML = "<span>Anotações</span><span>"+(state.notes.length)+" caracteres</span>";
+      wrap.append(info, info2, info3);
+
+      const limpar = el("button","chip","Apagar todos os dados");
+      limpar.style.marginTop = "14px";
+      limpar.onclick = () => {
+        if(!confirm("Isso apaga arquivos, notas e preferências. Continuar?")) return;
+        ["wall","accent","files","notes"].forEach(k => { try{ localStorage.removeItem("vpc_"+k); }catch(e){} });
+        location.reload();
+      };
+      wrap.appendChild(limpar);
+      body.appendChild(wrap);
+    }
+  },
+  {
+    id:"sobre", nome:"Sobre", em:"💠", w:460, h:380,
+    build(body){
+      const d = el("div","pad");
+      d.innerHTML = '<div style="font-size:34px">💠</div>'+
+        '<h2 style="margin:10px 0 4px">Virtual PC</h2>'+
+        '<div class="tip">Um computador virtual que roda dentro do navegador, feito pro Brayan.</div>'+
+        '<div class="tip" style="margin-top:14px">Sistema: Virtual PC 1.0<br>Apps: bloco de notas, calculadora, paint, explorador, terminal, configurações<br>Arquivos salvos no próprio aparelho</div>';
+      body.appendChild(d);
+    }
+  }
+];
+
+/* ---------------------------------------------------------------- desktop + menu */
+function montarIcones(){
+  const box = $("icons");
+  box.innerHTML = "";
+  APPS.forEach(app => {
+    const i = el("div","icon");
+    i.innerHTML = '<div class="em">'+app.em+'</div><div class="nm">'+app.nome+'</div>';
+    i.onclick = () => criarJanela(app);
+    box.appendChild(i);
+  });
+}
+function montarMenu(){
+  const g = $("startGrid");
+  g.innerHTML = "";
+  APPS.forEach(app => {
+    const i = el("div","sitem");
+    i.innerHTML = '<div class="em">'+app.em+'</div><div class="nm">'+app.nome+'</div>';
+    i.onclick = () => { criarJanela(app); fecharMenu(); };
+    g.appendChild(i);
+  });
+}
+function abrirMenu(){ $("start").classList.add("on"); }
+function fecharMenu(){ $("start").classList.remove("on"); }
+$("startBtn").onclick = e => { e.stopPropagation(); $("start").classList.contains("on") ? fecharMenu() : abrirMenu(); };
+document.addEventListener("pointerdown", e => {
+  const s = $("start");
+  if(!s.classList.contains("on")) return;
+  if(!s.contains(e.target) && e.target !== $("startBtn")) fecharMenu();
+});
+$("btnReiniciar").onclick = () => location.reload();
+
+/* ---------------------------------------------------------------- relógio */
+function relogio(){
+  const d = new Date();
+  $("clock").innerHTML = "<b>"+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"</b>"+
+    "<span>"+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})+"</span>";
+}
+setInterval(relogio, 1000); relogio();
+
+/* ---------------------------------------------------------------- boot */
+aplicarTema();
+montarIcones();
+montarMenu();
+$("userTag").textContent = "👤 " + (LS.get("user","usuario"));
+setTimeout(() => {
+  const b = $("boot");
+  b.style.opacity = "0";
+  setTimeout(()=>b.remove(), 520);
+}, 1500);
+
+// duplo toque no desktop abre o menu
+$("desktop").addEventListener("dblclick", abrirMenu);
+})();
+</script>
+</body>
+</html>
