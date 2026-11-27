@@ -243,6 +243,60 @@
   .blq-hora{font-size:clamp(56px,11vw,96px);font-weight:300;line-height:1;letter-spacing:-2px}
   .blq-data{font-size:clamp(14px,2.4vw,20px);font-weight:300;margin-top:6px;color:#eaf1fb;text-transform:capitalize}
   .blq-dica{margin-top:56px;font-size:13px;color:#e6eef8;opacity:.92}
+
+  /* ===== apps reais do Windows ===== */
+  .menubar{display:flex;gap:1px;padding:2px 4px;background:rgba(255,255,255,.03);
+    border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px;color:#dfe8f4;flex:0 0 auto}
+  .menubar span{padding:4px 9px;border-radius:4px}
+  .menubar span:hover{background:rgba(255,255,255,.09)}
+  .np{flex:1;width:100%;border:0;outline:none;resize:none;background:rgba(18,18,18,.45);color:#eef4fb;
+    font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:13px;padding:10px 12px;line-height:1.55}
+  .statusbar{display:flex;gap:20px;padding:3px 12px;font-size:10.5px;color:#9fb0c3;
+    background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.06);flex:0 0 auto}
+  .statusbar span:first-child{margin-right:auto}
+
+  .calc-top{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:12px;color:#dfe8f4;flex:0 0 auto}
+  .calc-disp{padding:6px 18px 4px;text-align:right;flex:0 0 auto}
+  .calc-exp{font-size:11.5px;color:#9fb0c3;height:16px}
+  .calc-res{font-size:40px;font-weight:600;color:#fff;line-height:1.15;letter-spacing:-1px}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:8px;flex:1}
+  .ck{height:44px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.06);
+    color:#eef4fb;font-size:15px;border-radius:4px;cursor:pointer;font-family:inherit}
+  .ck:hover{background:rgba(255,255,255,.13)}
+  .ck:active{transform:scale(.97)}
+  .ck.op{background:rgba(76,194,255,.13)}
+  .ck.eq{background:#4cc2ff;color:#08121c;font-weight:700}
+
+  .pt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;flex:0 0 auto;
+    background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+  .pt-tool{width:34px;height:30px;border-radius:5px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.06);color:#eef4fb;cursor:pointer;font-size:14px}
+  .pt-tool.on{background:rgba(76,194,255,.28);border-color:#4cc2ff}
+  .pt-sw{width:20px;height:20px;border-radius:4px;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+  .pt-sw.on{outline:2px solid #4cc2ff;outline-offset:1px}
+  .pt-wrap{flex:1;padding:8px;display:flex}
+  .pt-cv{background:#fff;border-radius:4px;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+  /* ===== cursor + analogico ===== */
+  #cursor{position:fixed;left:50%;top:50%;z-index:9997;pointer-events:none;
+    transform:translate(-1px,-1px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  #pad{position:fixed;right:14px;bottom:66px;z-index:9990;display:flex;flex-direction:column;
+    align-items:center;gap:8px;user-select:none}
+  #padBase{width:126px;height:126px;border-radius:50%;background:rgba(18,22,30,.45);
+    border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);position:relative;touch-action:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  #padKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.22));
+    border:1px solid rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.4);transition:transform .06s linear}
+  #btnClique{width:126px;height:34px;border-radius:17px;background:rgba(76,194,255,.18);
+    border:1px solid rgba(76,194,255,.5);color:#dff2ff;font-size:11.5px;font-weight:600;cursor:pointer;
+    backdrop-filter:blur(8px)}
+  #btnClique:active{background:rgba(76,194,255,.4)}
+  #btnOcultarPad{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;
+    background:rgba(18,22,30,.8);border:1px solid rgba(255,255,255,.25);color:#dfe8f4;font-size:12px;cursor:pointer}
+  #btnMostrarPad{position:fixed;right:14px;bottom:66px;z-index:9989;display:none;width:46px;height:46px;
+    border-radius:50%;background:rgba(18,22,30,.6);border:1px solid rgba(255,255,255,.22);color:#fff;
+    font-size:18px;cursor:pointer;backdrop-filter:blur(8px)}
 </style>
 </head>
 <body>
@@ -312,6 +366,9 @@ const state = { parede: LS.get("parede","azul"), apps: LS.get("apps",[]) };
 const G = (t,bg,fg) => ({ t, bg, fg: fg || "#fff" });
 
 const APPS = [
+  { id:"notas", nome:"Bloco de Notas", glifo:G("📝","#1f4d7a"), w:720, h:500 },
+  { id:"calc",  nome:"Calculadora",    glifo:G("🧮","#2b2f38"), w:340, h:520 },
+  { id:"paint", nome:"Paint",          glifo:G("🎨","#3a2a4d"), w:820, h:600 },
   { id:"steam", nome:"Steam", glifo:G("🎮","#0b1c33"), w:760, h:520 },
   { id:"discord", nome:"Discord", glifo:G("💬","#5865f2"), w:720, h:500 },
   { id:"nvidia", nome:"NVIDIA GeForce Experience", glifo:G("🟩","#0b3d1e"), w:700, h:480 },
@@ -935,6 +992,226 @@ setTimeout(()=> document.getElementById("boot").classList.add("off"), 2200);
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
+
+/* ================= APPS REAIS ================= */
+
+RENDER.notas = (c)=>{
+  c.style.padding = "0"; c.style.display = "flex"; c.style.flexDirection = "column"; c.style.overflow = "hidden";
+  c.innerHTML = `
+    <div class="menubar"><span>Arquivo</span><span>Editar</span><span>Formatar</span><span>Exibir</span><span>Ajuda</span></div>
+    <textarea id="ntx" class="np" spellcheck="false"></textarea>
+    <div class="statusbar"><span id="nst">Ln 1, Col 1</span><span>100%</span><span>Windows (CRLF)</span><span>UTF-8</span></div>`;
+  const t = c.querySelector("#ntx"), st = c.querySelector("#nst");
+  t.value = localStorage.getItem("win_notas") || "";
+  const info = ()=>{
+    const p = t.value.slice(0, t.selectionStart).split("\n");
+    st.textContent = `Ln ${p.length}, Col ${p[p.length-1].length+1}`;
+  };
+  t.addEventListener("input", ()=>{ localStorage.setItem("win_notas", t.value); info(); });
+  t.addEventListener("keyup", info); t.addEventListener("click", info);
+  setTimeout(()=>{ t.focus(); info(); }, 80);
+};
+
+RENDER.calc = (c)=>{
+  c.style.padding = "0"; c.style.display = "flex"; c.style.flexDirection = "column"; c.style.overflow = "hidden";
+  const teclas = [
+    ["%","fn"],["CE","fn"],["C","fn"],["⌫","fn"],
+    ["1/x","fn"],["x²","fn"],["√x","fn"],["÷","op"],
+    ["7","n"],["8","n"],["9","n"],["×","op"],
+    ["4","n"],["5","n"],["6","n"],["−","op"],
+    ["1","n"],["2","n"],["3","n"],["+","op"],
+    ["+/−","fn"],["0","n"],[",","n"],["=","eq"]
+  ];
+  c.innerHTML = `
+    <div class="calc-top"><span>Padrão</span></div>
+    <div class="calc-disp"><div class="calc-exp" id="cexp"></div><div class="calc-res" id="cres">0</div></div>
+    <div class="calc-grid">${teclas.map(([t,k])=>`<button class="ck ${k}" data-k="${k}" data-v="${t}">${t}</button>`).join("")}</div>`;
+  const res = c.querySelector("#cres"), exp = c.querySelector("#cexp");
+  let acc = null, op = null, cur = "0", novo = true;
+  const fmt = v => String(v).replace(".", ",");
+  const pinta = ()=>{ res.textContent = cur.replace(".", ","); exp.textContent = (acc !== null && op) ? fmt(acc) + " " + op : ""; };
+  const calc = (a, b, o)=>{
+    if(o === "+") return a + b;
+    if(o === "−") return a - b;
+    if(o === "×") return a * b;
+    if(o === "÷") return b === 0 ? 0 : a / b;
+    return b;
+  };
+  const arred = v => Math.round(v * 1e10) / 1e10;
+  c.querySelectorAll(".ck").forEach(b=>{
+    b.onclick = ()=>{
+      const v = b.dataset.v, k = b.dataset.k;
+      if(k === "n"){
+        if(v === ","){ if(!cur.includes(".")) cur += "."; }
+        else if(novo){ cur = v; novo = false; }
+        else if(cur !== "0") cur += v;
+        else cur = v;
+      } else if(k === "op"){
+        const n = parseFloat(cur);
+        acc = (acc === null) ? n : arred(calc(acc, n, op));
+        op = v; cur = String(acc); novo = true;
+      } else if(k === "eq"){
+        const n = parseFloat(cur);
+        if(op !== null){ cur = String(arred(calc(acc === null ? n : acc, n, op))); acc = null; op = null; }
+        novo = true;
+      } else {
+        if(v === "C"){ acc = null; op = null; cur = "0"; novo = true; }
+        else if(v === "CE"){ cur = "0"; novo = true; }
+        else if(v === "⌫"){ cur = cur.length > 1 ? cur.slice(0,-1) : "0"; if(cur === "") cur = "0"; }
+        else if(v === "%"){ cur = String(arred(parseFloat(cur) / 100)); novo = true; }
+        else if(v === "1/x"){ const n = parseFloat(cur); cur = String(n ? arred(1/n) : 0); novo = true; }
+        else if(v === "x²"){ cur = String(arred(Math.pow(parseFloat(cur), 2))); novo = true; }
+        else if(v === "√x"){ cur = String(arred(Math.sqrt(Math.max(0, parseFloat(cur))))); novo = true; }
+        else if(v === "+/−"){ cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur; }
+      }
+      pinta();
+    };
+  });
+  pinta();
+};
+
+RENDER.paint = (c)=>{
+  c.style.padding = "0"; c.style.display = "flex"; c.style.flexDirection = "column"; c.style.overflow = "hidden";
+  const cores = ["#ffffff","#000000","#e81123","#ff8c00","#ffe400","#16c60c","#0078d4","#886ce4","#ff4fa3"];
+  c.innerHTML = `
+    <div class="pt-bar">
+      <button class="pt-tool on" data-t="lapis" title="Lápis">✏️</button>
+      <button class="pt-tool" data-t="borracha" title="Borracha">🧽</button>
+      <button class="pt-tool" data-t="linha" title="Linha">╱</button>
+      <button class="pt-tool" data-t="retangulo" title="Retângulo">▭</button>
+      <button class="pt-tool" data-t="elipse" title="Elipse">◯</button>
+      <span style="width:1px;height:22px;background:rgba(255,255,255,.15);margin:0 4px"></span>
+      ${cores.map((x,i)=>`<div class="pt-sw ${i===0?"on":""}" data-cor="${x}" style="background:${x}"></div>`).join("")}
+      <input type="color" id="ptCor" value="#ffffff" style="width:26px;height:22px;border:0;background:transparent">
+      <input type="range" id="ptEsp" min="1" max="40" value="4" style="width:80px">
+      <span style="width:1px;height:22px;background:rgba(255,255,255,.15);margin:0 4px"></span>
+      <button class="pt-tool" id="ptLimpar" title="Limpar">🗑</button>
+      <button class="pt-tool" id="ptSalvar" title="Salvar PNG">💾</button>
+    </div>
+    <div class="pt-wrap"><canvas class="pt-cv" id="ptCv" width="1000" height="620"></canvas></div>`;
+  const cv = c.querySelector("#ptCv"), ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+  let ferramenta = "lapis", cor = "#ffffff", esp = 4, desenhando = false, ini = null, snap = null;
+
+  const pos = (e)=>{
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+  };
+  const ponto = (e)=>{ const p = pos(e); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = ferramenta === "borracha" ? "#ffffff" : cor; ctx.lineWidth = esp;
+    ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+
+  cv.addEventListener("pointerdown", (e)=>{
+    desenhando = true; cv.setPointerCapture(e.pointerId);
+    const p = pos(e); ini = p;
+    if(ferramenta === "lapis" || ferramenta === "borracha"){
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.1, p.y); ponto(e);
+    } else {
+      snap = ctx.getImageData(0,0,cv.width,cv.height);
+    }
+  });
+  cv.addEventListener("pointermove", (e)=>{
+    if(!desenhando) return;
+    if(ferramenta === "lapis" || ferramenta === "borracha"){ ponto(e); return; }
+    const p = pos(e);
+    ctx.putImageData(snap, 0, 0);
+    ctx.beginPath(); ctx.strokeStyle = cor; ctx.lineWidth = esp;
+    if(ferramenta === "linha"){ ctx.moveTo(ini.x, ini.y); ctx.lineTo(p.x, p.y); }
+    else if(ferramenta === "retangulo"){ ctx.rect(ini.x, ini.y, p.x - ini.x, p.y - ini.y); }
+    else { const rx = Math.abs(p.x - ini.x)/2, ry = Math.abs(p.y - ini.y)/2;
+      ctx.ellipse(ini.x + (p.x - ini.x)/2, ini.y + (p.y - ini.y)/2, rx, ry, 0, 0, Math.PI*2); }
+    ctx.stroke();
+  });
+  const fim = ()=>{ desenhando = false; ctx.beginPath(); };
+  cv.addEventListener("pointerup", fim); cv.addEventListener("pointercancel", fim);
+
+  c.querySelectorAll(".pt-tool[data-t]").forEach(b=>{
+    b.onclick = ()=>{ ferramenta = b.dataset.t;
+      c.querySelectorAll(".pt-tool[data-t]").forEach(x=>x.classList.remove("on")); b.classList.add("on"); };
+  });
+  c.querySelectorAll(".pt-sw").forEach(b=>{
+    b.onclick = ()=>{ cor = b.dataset.cor; c.querySelectorAll(".pt-sw").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); c.querySelector("#ptCor").value = cor; };
+  });
+  c.querySelector("#ptCor").oninput = (e)=>{ cor = e.target.value; };
+  c.querySelector("#ptEsp").oninput = (e)=>{ esp = +e.target.value; };
+  c.querySelector("#ptLimpar").onclick = ()=>{ ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height); };
+  c.querySelector("#ptSalvar").onclick = ()=>{
+    const a = document.createElement("a");
+    a.href = cv.toDataURL("image/png"); a.download = "paint.png"; a.click();
+  };
+};
+
+/* ================= CURSOR + ANALOGICO ================= */
+(function(){
+  const cur = document.getElementById("cursor");
+  if(!cur) return;
+  let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+
+  function pos(x, y){
+    cx = Math.max(2, Math.min(window.innerWidth - 4, x));
+    cy = Math.max(2, Math.min(window.innerHeight - 4, y));
+    cur.style.left = cx + "px"; cur.style.top = cy + "px";
+  }
+  pos(cx, cy);
+
+  const base = document.getElementById("padBase");
+  const knob = document.getElementById("padKnob");
+  let ativo = false, px = 0, py = 0;
+
+  base.addEventListener("pointerdown", (e)=>{
+    ativo = true; px = e.clientX; py = e.clientY;
+    try { base.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+  base.addEventListener("pointermove", (e)=>{
+    if(!ativo) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = e.clientX; py = e.clientY;
+    const lim = 33;
+    const kx = Math.max(-lim, Math.min(lim, dx * 3)), ky = Math.max(-lim, Math.min(lim, dy * 3));
+    knob.style.transform = `translate(${kx}px, ${ky}px)`;
+    pos(cx + dx * 1.8, cy + dy * 1.8);
+  });
+  const solta = ()=>{ ativo = false; knob.style.transform = "translate(0,0)"; };
+  base.addEventListener("pointerup", solta);
+  base.addEventListener("pointercancel", solta);
+  base.addEventListener("pointerleave", solta);
+
+  document.getElementById("btnClique").onclick = ()=>{
+    const alvo = document.elementFromPoint(cx, cy);
+    if(!alvo) return;
+    const o = { bubbles:true, cancelable:true, clientX:cx, clientY:cy, view:window };
+    try { alvo.dispatchEvent(new PointerEvent("pointerdown", o)); } catch(e){}
+    alvo.dispatchEvent(new MouseEvent("mousedown", o));
+    alvo.dispatchEvent(new MouseEvent("mouseup", o));
+    alvo.dispatchEvent(new MouseEvent("click", o));
+    cur.animate([{ transform:"scale(.75)" }, { transform:"scale(1)" }], { duration:130 });
+  };
+
+  document.getElementById("btnOcultarPad").onclick = ()=>{
+    document.getElementById("pad").style.display = "none";
+    document.getElementById("btnMostrarPad").style.display = "block";
+  };
+  document.getElementById("btnMostrarPad").onclick = ()=>{
+    document.getElementById("pad").style.display = "flex";
+    document.getElementById("btnMostrarPad").style.display = "none";
+  };
+})();
+
 </script>
+
+<div id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="23" height="23">
+    <path d="M4 2.2l14.2 9.1-6.3 1.2 3.7 7.3-2.6 1.3-3.7-7.4L4 18.4z"
+          fill="#ffffff" stroke="#101418" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div id="pad">
+  <button id="btnOcultarPad" title="Ocultar controle">×</button>
+  <div id="padBase"><div id="padKnob"></div></div>
+  <button id="btnClique">CLIQUE</button>
+</div>
+<button id="btnMostrarPad" title="Mostrar controle">🖱</button>
 </body>
 </html>
