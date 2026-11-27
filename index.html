@@ -1,615 +1,831 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b0f1a">
-<title>Virtual PC</title>
+<title>Windows 11 · Virtual PC</title>
 <style>
-:root{
-  --accent:#7c3aed;
-  --accent2:#a855f7;
-  --bg:#0b0f1a;
-  --glass:rgba(20,24,38,.78);
-  --glass2:rgba(30,35,55,.92);
-  --line:rgba(255,255,255,.10);
-  --txt:#eef0f7;
-  --dim:#a2a8bd;
-  --taskbar:rgba(14,17,28,.82);
-  --radius:14px;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#05070d;color:var(--txt)}
-#boot{position:fixed;inset:0;background:#05070d;display:grid;place-items:center;z-index:9999;transition:opacity .5s}
-#boot .logo{font-size:54px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--accent),#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
-#boot .sub{margin-top:8px;color:var(--dim);font-size:13px;text-align:center}
-#boot .bar{margin:22px auto 0;width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
-#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#38bdf8);animation:load 1.6s ease forwards}
-@keyframes load{to{width:100%}}
+  :root{
+    --accent:#4cc2ff;
+    --bg:#0b1220;
+    --panel:rgba(28,32,40,.82);
+    --panel2:rgba(22,26,33,.92);
+    --stroke:rgba(255,255,255,.09);
+    --txt:#f3f5f9;
+    --dim:#9aa4b2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:#05101f;color:var(--txt);
+    font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    user-select:none}
 
-#desktop{position:fixed;inset:0;background-size:cover;background-position:center;transition:background .4s}
-#desktop::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 70% 10%,rgba(124,58,237,.22),transparent 60%),radial-gradient(700px 400px at 20% 90%,rgba(56,189,248,.16),transparent 60%);pointer-events:none}
+  /* ---------- BOOT ---------- */
+  #boot{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;gap:26px;
+    grid-auto-flow:row;align-content:center;transition:opacity .6s}
+  #boot.off{opacity:0;pointer-events:none}
+  .winlogo{width:96px;height:96px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .winlogo i{background:#4cc2ff;border-radius:3px;animation:pulse 1.4s infinite ease-in-out}
+  .winlogo i:nth-child(2){animation-delay:.1s}
+  .winlogo i:nth-child(3){animation-delay:.2s}
+  .winlogo i:nth-child(4){animation-delay:.3s}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:1;transform:scale(1)}}
+  .spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;
+    border-radius:50%;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #boot small{color:#8b96a6;font-size:12px;letter-spacing:.4px}
 
-/* ícones do desktop */
-#icons{position:absolute;top:16px;left:16px;display:grid;grid-template-columns:repeat(auto-fill,86px);gap:6px;max-height:calc(100% - 120px);z-index:1}
-.icon{width:86px;padding:10px 6px;border-radius:12px;text-align:center;cursor:pointer;user-select:none;transition:.15s}
-.icon:hover,.icon:active{background:rgba(255,255,255,.10)}
-.icon .em{font-size:26px;line-height:1}
-.icon .nm{font-size:11px;margin-top:6px;color:#e8eaf2;text-shadow:0 1px 3px rgba(0,0,0,.8);word-break:break-word}
+  /* ---------- DESKTOP ---------- */
+  #desktop{position:fixed;inset:0;overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 72% 18%, #1b4a86 0%, transparent 60%),
+      radial-gradient(900px 600px at 18% 78%, #123a6b 0%, transparent 62%),
+      linear-gradient(160deg,#0a1a30 0%,#071323 55%,#040c16 100%)}
+  #desktop::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 120%, rgba(76,194,255,.16), transparent 55%)}
+  #icones{position:absolute;top:12px;left:12px;right:12px;bottom:64px;display:grid;
+    grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:96px;
+    gap:2px;align-content:start;justify-content:start}
+  .icone{width:96px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:6px;padding:8px 4px;border-radius:8px;cursor:pointer;border:1px solid transparent;text-align:center}
+  .icone:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12)}
+  .icone .glifo{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:24px;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);flex:0 0 auto}
+  .icone span{font-size:11.5px;line-height:1.2;color:#eaf1fb;text-shadow:0 1px 3px rgba(0,0,0,.9);
+    max-width:92px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
-/* janelas */
-.win{position:absolute;min-width:280px;min-height:180px;background:var(--glass2);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(18px);animation:pop .16s ease}
-@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
-.win.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 60px)!important;border-radius:0}
-.title{display:flex;align-items:center;gap:8px;padding:9px 10px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);cursor:grab;user-select:none;touch-action:none}
-.title .t{font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title .em{font-size:14px}
-.btns{display:flex;gap:6px}
-.wb{width:26px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#dfe3ee;font-size:12px;cursor:pointer;display:grid;place-items:center}
-.wb:hover{background:rgba(255,255,255,.18)}
-.wb.close:hover{background:#e11d48;color:#fff}
-.body{flex:1;overflow:auto;position:relative;font-size:14px}
+  /* ---------- JANELAS ---------- */
+  .janela{position:absolute;min-width:280px;min-height:180px;background:var(--panel2);
+    border:1px solid var(--stroke);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(18px)}
+  .janela.min{display:none}
+  .janela.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 56px)!important;border-radius:0}
+  .titulo{height:38px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border-bottom:1px solid var(--stroke);cursor:grab;flex:0 0 auto;touch-action:none}
+  .titulo .nome{font-size:12.5px;color:#dbe6f5;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .titulo .ico{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px}
+  .botoes{display:flex;height:100%}
+  .botoes button{width:44px;height:100%;border:0;background:transparent;color:#dfe8f4;cursor:pointer;
+    display:grid;place-items:center;font-size:12px}
+  .botoes button:hover{background:rgba(255,255,255,.12)}
+  .botoes button.fechar:hover{background:#e81123;color:#fff}
+  .corpo{flex:1;overflow:auto;padding:14px;font-size:13px;line-height:1.55;color:#e8eef7}
+  .corpo::-webkit-scrollbar{width:10px}
+  .corpo::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:6px}
 
-/* barra de tarefas */
-#taskbar{position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--taskbar);backdrop-filter:blur(22px);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 8px;z-index:5000}
-#startBtn{width:44px;height:40px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(124,58,237,.5)}
-#tasks{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
-#tasks::-webkit-scrollbar{display:none}
-.task{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid transparent;font-size:12px;cursor:pointer;white-space:nowrap;color:#dfe3ee}
-.task.ativo{background:rgba(124,58,237,.28);border-color:rgba(168,85,247,.5)}
-#tray{display:flex;align-items:center;gap:10px;color:#cfd4e4;font-size:12px;padding-right:4px}
-#clock{font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
-#clock b{display:block;font-size:12px}
-#clock span{font-size:10px;color:var(--dim)}
+  /* ---------- BARRA DE TAREFAS ---------- */
+  #barra{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:5000;display:flex;align-items:center;
+    gap:6px;padding:0 8px;background:rgba(20,24,31,.86);backdrop-filter:blur(24px);
+    border-top:1px solid rgba(255,255,255,.08)}
+  #iniciar{width:44px;height:40px;border-radius:7px;display:grid;place-items:center;cursor:pointer}
+  #iniciar:hover{background:rgba(255,255,255,.1)}
+  .winmini{width:18px;height:18px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .winmini i{background:#7fd4ff;border-radius:1px}
+  #buscaBarra{width:150px;height:34px;border-radius:7px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8px;padding:0 10px;
+    font-size:11.5px;color:#a9b6c6;cursor:pointer}
+  #tarefas{display:flex;align-items:center;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+  #tarefas::-webkit-scrollbar{display:none}
+  .tarefa{height:38px;min-width:38px;padding:0 10px;border-radius:7px;display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:11.5px;
+    color:#e4ecf7;position:relative;white-space:nowrap}
+  .tarefa:hover{background:rgba(255,255,255,.12)}
+  .tarefa.ativa{background:rgba(76,194,255,.18);border-color:rgba(76,194,255,.45)}
+  .tarefa .pt{width:5px;height:5px;border-radius:50%;background:#4cc2ff;position:absolute;bottom:3px;left:50%;
+    transform:translateX(-50%)}
+  #bandeja{display:flex;align-items:center;gap:12px;padding:0 10px;font-size:11.5px;color:#c9d5e3}
+  #bandeja .ic{font-size:14px;opacity:.9}
+  #relogio{text-align:right;line-height:1.25;cursor:pointer}
+  #mostrarArea{width:6px;height:34px;border-left:1px solid rgba(255,255,255,.22);margin-left:2px;cursor:pointer}
 
-/* menu iniciar */
-#start{position:fixed;left:8px;bottom:64px;width:min(420px,calc(100vw - 16px));max-height:min(520px,calc(100vh - 90px));background:var(--glass2);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(24px);box-shadow:0 30px 70px rgba(0,0,0,.6);padding:14px;display:none;z-index:6000;overflow:auto}
-#start.on{display:block;animation:pop .14s ease}
-#start h4{margin:4px 4px 10px;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
-#startGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
-.sitem{padding:12px 6px;border-radius:10px;text-align:center;cursor:pointer;transition:.15s}
-.sitem:hover,.sitem:active{background:rgba(255,255,255,.10)}
-.sitem .em{font-size:24px}
-.sitem .nm{font-size:11px;margin-top:5px;color:#e6e9f3}
-#startFoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
-#startFoot button{border:0;background:rgba(255,255,255,.08);color:#dfe3ee;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px}
+  /* ---------- MENU INICIAR ---------- */
+  #iniciarMenu{position:fixed;left:50%;transform:translateX(-50%) translateY(18px);bottom:64px;width:min(560px,94vw);
+    max-height:min(520px,72vh);background:rgba(28,32,40,.94);backdrop-filter:blur(30px);
+    border:1px solid var(--stroke);border-radius:14px;z-index:5200;display:none;flex-direction:column;
+    box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden}
+  #iniciarMenu.on{display:flex}
+  .imTopo{padding:16px 18px 10px;display:flex;gap:10px;align-items:center}
+  .imTopo input{flex:1;height:34px;border-radius:18px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);color:#fff;padding:0 14px;font-size:12.5px;outline:none}
+  .imGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;padding:8px 16px 16px;overflow:auto}
+  .imApp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:8px;cursor:pointer}
+  .imApp:hover{background:rgba(255,255,255,.09)}
+  .imApp .glifo{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:19px}
+  .imApp span{font-size:10.5px;color:#dfe8f4;text-align:center;line-height:1.2}
+  .imRodape{margin-top:auto;padding:10px 16px;border-top:1px solid var(--stroke);display:flex;
+    align-items:center;gap:10px;background:rgba(0,0,0,.2)}
+  .imRodape .u{display:flex;align-items:center;gap:8px;font-size:12px;color:#dbe6f5}
+  .imRodape .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#4cc2ff,#7b5cff);
+    display:grid;place-items:center;font-size:12px;color:#04121f;font-weight:700}
+  .imRodape button{margin-left:auto;background:transparent;border:0;color:#cfe0f2;font-size:15px;cursor:pointer;padding:6px}
 
-/* apps */
-.pad{padding:14px}
-textarea,input,select{font-family:inherit}
-.np{width:100%;height:100%;border:0;outline:none;resize:none;background:#0f1320;color:#e8ebf5;padding:14px;font-size:14px;line-height:1.55;font-family:ui-monospace,Consolas,monospace}
-.calc{display:grid;grid-template-rows:auto 1fr;height:100%}
-.calc .disp{padding:18px 16px;text-align:right;font-size:30px;font-variant-numeric:tabular-nums;background:#0d1120;border-bottom:1px solid var(--line);overflow:hidden}
-.calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
-.calc button{border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#eef0f7;font-size:17px;padding:14px 0;cursor:pointer;transition:.12s}
-.calc button:active{transform:scale(.96);background:rgba(255,255,255,.16)}
-.calc .op{background:rgba(124,58,237,.30)}
-.calc .eq{background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.calc .cl{background:rgba(225,29,72,.30)}
-.paint{display:flex;flex-direction:column;height:100%}
-.paint .tools{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
-.paint .sw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
-.paint .sw.on{border-color:#fff;transform:scale(1.12)}
-.paint canvas{flex:1;background:#fff;touch-action:none;cursor:crosshair;width:100%}
-.files{display:flex;height:100%}
-.files .side{width:132px;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.02)}
-.files .side button{border:0;background:transparent;color:#cfd4e4;text-align:left;padding:8px;border-radius:8px;cursor:pointer;font-size:12px}
-.files .side button:hover{background:rgba(255,255,255,.08)}
-.files .list{flex:1;padding:10px;overflow:auto}
-.frow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px}
-.frow:hover{background:rgba(255,255,255,.07)}
-.term{height:100%;background:#07090f;color:#c8f7d4;font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:12px;overflow:auto;white-space:pre-wrap;line-height:1.5}
-.term input{background:transparent;border:0;outline:none;color:#c8f7d4;font-family:inherit;font-size:13px;width:80%}
-.settings .row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);gap:12px}
-.settings .row span{font-size:13px;color:#dfe3ee}
-.wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:8px 0}
-.wall{height:52px;border-radius:9px;cursor:pointer;border:2px solid transparent}
-.wall.on{border-color:#fff}
-.accents{display:flex;gap:8px}
-.acc{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}
-.acc.on{border-color:#fff}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;cursor:pointer;border:1px solid transparent}
-.chip.on{border-color:var(--accent2);background:rgba(124,58,237,.25)}
-.tip{color:var(--dim);font-size:12px;line-height:1.6}
+  /* ---------- MENU DE CONTEXTO ---------- */
+  #ctx{position:fixed;z-index:6000;min-width:190px;background:rgba(32,36,44,.97);border:1px solid var(--stroke);
+    border-radius:8px;padding:6px;display:none;box-shadow:0 18px 40px rgba(0,0,0,.55);backdrop-filter:blur(20px)}
+  #ctx.on{display:block}
+  #ctx button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#e6eef8;
+    font-size:12.5px;padding:8px 10px;border-radius:5px;cursor:pointer}
+  #ctx button:hover{background:rgba(76,194,255,.18)}
+
+  /* ---------- CONTEÚDO DOS APPS ---------- */
+  .linha{display:flex;gap:10px;align-items:center}
+  .card{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:8px;padding:12px;margin-bottom:10px}
+  .card h4{margin:0 0 6px;font-size:12.5px;color:#cfe3f7;font-weight:600;letter-spacing:.2px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:12.3px}
+  .kv:last-child{border-bottom:0}
+  .kv b{color:#fff;font-weight:600}
+  .kv span{color:#a7b6c7}
+  .btn{background:#2d6cf6;border:0;color:#fff;padding:8px 14px;border-radius:6px;font-size:12.5px;cursor:pointer}
+  .btn:hover{filter:brightness(1.12)}
+  .btn.ghost{background:rgba(255,255,255,.1)}
+  .btn.green{background:#1f9d55}
+  .btn.red{background:#c62828}
+  .barra{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,#4cc2ff,#2d6cf6)}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--stroke);margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:transparent;border:0;color:#9fb0c3;font-size:12px;padding:7px 12px;border-radius:6px 6px 0 0;cursor:pointer}
+  .tabs button.on{background:rgba(76,194,255,.15);color:#dff2ff}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;align-items:center;gap:9px;padding:8px 6px;border-radius:6px;font-size:12.4px;cursor:pointer}
+  .lista li:hover{background:rgba(255,255,255,.07)}
+  .pill{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(76,194,255,.18);color:#a8e0ff}
+  .chat{display:flex;flex-direction:column;gap:8px;height:100%}
+  .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+  .msg{max-width:78%;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:12.3px}
+  .msg.eu{align-self:flex-end;background:#2b5fd9}
+  .msg small{display:block;font-size:9.5px;opacity:.65;margin-top:2px}
+  .campo{display:flex;gap:6px}
+  .campo input{flex:1;height:34px;border-radius:6px;border:1px solid var(--stroke);background:rgba(0,0,0,.25);
+    color:#fff;padding:0 10px;font-size:12.5px;outline:none}
+  canvas{display:block;width:100%;border-radius:8px;background:#0a1420}
+  .gradeApps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .appCard{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:8px;padding:10px;
+    cursor:pointer;text-align:center;font-size:11.5px}
+  .appCard:hover{background:rgba(76,194,255,.12)}
+  .appCard .glifo{width:38px;height:38px;border-radius:9px;margin:0 auto 6px;display:grid;place-items:center;font-size:20px}
+  .aviso{font-size:11.5px;color:#9fb0c3;background:rgba(76,194,255,.08);border:1px solid rgba(76,194,255,.2);
+    padding:8px 10px;border-radius:6px;margin-bottom:10px}
 </style>
 </head>
 <body>
 
 <div id="boot">
-  <div>
-    <div class="logo">VirtualPC</div>
-    <div class="sub">iniciando o sistema…</div>
-    <div class="bar"><i></i></div>
-  </div>
+  <div class="winlogo"><i></i><i></i><i></i><i></i></div>
+  <div class="spinner"></div>
+  <small>Iniciando o Windows…</small>
 </div>
 
 <div id="desktop">
-  <div id="icons"></div>
+  <div id="icones"></div>
 </div>
 
-<div id="taskbar">
-  <button id="startBtn" title="Iniciar">▦</button>
-  <div id="tasks"></div>
-  <div id="tray">
-    <span id="net">📶</span>
-    <span id="bat">🔋</span>
-    <div id="clock"><b>--:--</b><span>--/--/----</span></div>
+<div id="iniciarMenu">
+  <div class="imTopo"><input id="buscaIniciar" placeholder="Pesquisar apps, configurações e documentos"></div>
+  <div class="imGrade" id="gradeIniciar"></div>
+  <div class="imRodape">
+    <div class="u"><div class="av">B</div><div>Brayan</div></div>
+    <button id="desligar" title="Desligar">⏻</button>
   </div>
 </div>
 
-<div id="start">
-  <h4>Aplicativos</h4>
-  <div id="startGrid"></div>
-  <div id="startFoot">
-    <span id="userTag">👤 usuário</span>
-    <button id="btnReiniciar">Reiniciar</button>
+<div id="ctx">
+  <button data-acao="atualizar">Atualizar</button>
+  <button data-acao="pasta">Nova pasta</button>
+  <button data-acao="personalizar">Personalizar</button>
+  <button data-acao="config">Configurações de vídeo</button>
+</div>
+
+<div id="barra">
+  <div id="iniciar"><div class="winmini"><i></i><i></i><i></i><i></i></div></div>
+  <div id="buscaBarra">🔍 Pesquisar</div>
+  <div id="tarefas"></div>
+  <div id="bandeja">
+    <span class="ic" id="som">🔊</span>
+    <span class="ic" id="rede">🌐</span>
+    <div id="relogio"><div id="hora">--:--</div><div id="data" style="font-size:10.5px;color:#a7b6c7"></div></div>
+    <div id="mostrarArea" title="Mostrar área de trabalho"></div>
   </div>
 </div>
 
 <script>
-(function(){
-"use strict";
-
-/* ---------------------------------------------------------------- estado */
+/* ============ ESTADO ============ */
 const LS = {
-  get(k, def){ try{ const v = localStorage.getItem("vpc_"+k); return v===null?def:JSON.parse(v); }catch(e){ return def; } },
-  set(k, v){ try{ localStorage.setItem("vpc_"+k, JSON.stringify(v)); }catch(e){} }
+  get(k,d){ try{ const v=localStorage.getItem("win11_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("win11_"+k, JSON.stringify(v)); }catch(e){} }
 };
+const state = { parede: LS.get("parede","azul"), apps: LS.get("apps",[]) };
 
-const WALLS = [
-  "linear-gradient(135deg,#0f172a,#1e293b 45%,#312e81)",
-  "linear-gradient(135deg,#111827,#4c1d95 55%,#7c3aed)",
-  "radial-gradient(1200px 700px at 20% 20%,#0ea5e9,#0f172a 60%)",
-  "linear-gradient(135deg,#042f2e,#065f46 50%,#0b7285)",
-  "linear-gradient(135deg,#1f2937,#111827 40%,#7f1d1d)",
-  "linear-gradient(135deg,#0b1020,#1b1440 45%,#2b1055)"
-];
-const ACCENTS = ["#7c3aed","#2563eb","#059669","#e11d48","#f59e0b","#06b6d4"];
+/* ============ ICONES ============ */
+const G = (t,bg,fg) => ({ t, bg, fg: fg || "#fff" });
 
-let state = {
-  wallpaper: LS.get("wall", 0),
-  accent: LS.get("accent", "#7c3aed"),
-  files: LS.get("files", [
-    {name:"Documentos", type:"pasta", parent:null},
-    {name:"Imagens", type:"pasta", parent:null},
-    {name:"leia-me.txt", type:"arquivo", parent:null, content:"Bem-vindo ao Virtual PC!\n\nEdite este arquivo no Bloco de Notas e ele fica salvo no seu aparelho."}
-  ]),
-  notes: LS.get("notes", "")
-};
-
-/* ---------------------------------------------------------------- util */
-const $ = id => document.getElementById(id);
-const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt!==undefined) e.textContent = txt; return e; };
-
-function aplicarTema(){
-  document.documentElement.style.setProperty("--accent", state.accent);
-  document.documentElement.style.setProperty("--accent2", clarear(state.accent, 22));
-  $("desktop").style.background = WALLS[state.wallpaper] || WALLS[0];
-  $("desktop").style.backgroundSize = "cover";
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", state.accent);
-}
-function clarear(hex, q){
-  const n = parseInt(hex.slice(1),16);
-  let r=(n>>16)+q, g=((n>>8)&255)+q, b=(n&255)+q;
-  r=Math.min(255,r); g=Math.min(255,g); b=Math.min(255,b);
-  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
-}
-
-/* ---------------------------------------------------------------- janelas */
-let zTop = 100;
-const abertas = new Map();   // appId -> {win, btn}
-
-function criarJanela(app){
-  if(abertas.has(app.id)){
-    const w = abertas.get(app.id).win;
-    if(w.classList.contains("min")) { w.classList.remove("min"); w.style.display="flex"; }
-    focar(app.id);
-    return w;
-  }
-  const win = el("div","win");
-  const mobile = window.innerWidth < 720;
-  const w = Math.min(app.w||520, window.innerWidth-24);
-  const h = Math.min(app.h||400, window.innerHeight-120);
-  win.style.width = w+"px";
-  win.style.height = h+"px";
-  win.style.left = Math.max(12, Math.round((window.innerWidth - w)/2) + (abertas.size*18)) + "px";
-  win.style.top  = Math.max(12, Math.round((window.innerHeight - h - 56)/2) + (abertas.size*14)) + "px";
-  win.style.zIndex = ++zTop;
-
-  const title = el("div","title");
-  title.innerHTML = '<span class="em">'+app.em+'</span><span class="t">'+app.nome+'</span>';
-  const btns = el("div","btns");
-  const bMin = el("button","wb","—"), bMax = el("button","wb","▢"), bCls = el("button","wb close","✕");
-  bMin.title="Minimizar"; bMax.title="Maximizar"; bCls.title="Fechar";
-  btns.append(bMin,bMax,bCls);
-  title.appendChild(btns);
-
-  const body = el("div","body");
-  win.append(title, body);
-  document.body.appendChild(win);
-
-  bCls.onclick = e => { e.stopPropagation(); fechar(app.id); };
-  bMin.onclick = e => { e.stopPropagation(); minimizar(app.id); };
-  bMax.onclick = e => { e.stopPropagation(); win.classList.toggle("max"); };
-  win.addEventListener("pointerdown", () => focar(app.id));
-  title.addEventListener("pointerdown", ev => arrastar(ev, win));
-
-  // botão na barra
-  const btn = el("div","task ativo");
-  btn.innerHTML = '<span>'+app.em+'</span><span>'+app.nome+'</span>';
-  btn.onclick = () => {
-    const w2 = abertas.get(app.id);
-    if(!w2) return;
-    if(w2.win.classList.contains("min") || w2.win.style.zIndex != zTop){
-      w2.win.classList.remove("min"); w2.win.style.display="flex"; focar(app.id);
-    } else {
-      minimizar(app.id);
-    }
-  };
-  $("tasks").appendChild(btn);
-
-  abertas.set(app.id, {win, btn});
-  focar(app.id);
-  app.build(body);
-  return win;
-}
-
-function focar(id){
-  const item = abertas.get(id);
-  if(!item) return;
-  item.win.style.zIndex = ++zTop;
-  abertas.forEach((v,k) => v.btn.classList.toggle("ativo", k===id));
-}
-function minimizar(id){
-  const it = abertas.get(id); if(!it) return;
-  it.win.classList.add("min"); it.win.style.display = "none";
-  it.btn.classList.remove("ativo");
-}
-function fechar(id){
-  const it = abertas.get(id); if(!it) return;
-  it.win.remove(); it.btn.remove(); abertas.delete(id);
-}
-function fecharTodas(){ Array.from(abertas.keys()).forEach(fechar); }
-
-function arrastar(ev, win){
-  if(win.classList.contains("max")) return;
-  const rect = win.getBoundingClientRect();
-  const ox = ev.clientX - rect.left, oy = ev.clientY - rect.top;
-  const move = e => {
-    let x = e.clientX - ox, y = e.clientY - oy;
-    x = Math.max(-rect.width+80, Math.min(window.innerWidth-80, x));
-    y = Math.max(0, Math.min(window.innerHeight-90, y));
-    win.style.left = x+"px"; win.style.top = y+"px";
-  };
-  const up = () => {
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", up);
-  };
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", up);
-}
-
-/* ---------------------------------------------------------------- apps */
 const APPS = [
-  {
-    id:"notas", nome:"Bloco de Notas", em:"📝", w:520, h:420,
-    build(body){
-      const ta = el("textarea","np");
-      ta.value = state.notes || "";
-      ta.placeholder = "Escreva aqui…";
-      ta.addEventListener("input", () => { state.notes = ta.value; LS.set("notes", ta.value); });
-      body.appendChild(ta);
-    }
-  },
-  {
-    id:"calc", nome:"Calculadora", em:"🧮", w:320, h:460,
-    build(body){
-      const wrap = el("div","calc");
-      const disp = el("div","disp","0");
-      const keys = el("div","keys");
-      const teclas = [
-        ["C","cl"],["±",""],["%",""],["÷","op"],
-        ["7",""],["8",""],["9",""],["×","op"],
-        ["4",""],["5",""],["6",""],["−","op"],
-        ["1",""],["2",""],["3",""],["+","op"],
-        ["0",""],["." ,""],["⌫",""],["=","eq"]
-      ];
-      let atual = "0", anterior = null, op = null, novo = true;
-      const mostra = () => disp.textContent = atual.length > 12 ? Number(atual).toPrecision(10) : atual;
-      const calc = (a,b,o) => o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:o==="÷"?(b===0?NaN:a/b):b;
-      teclas.forEach(([t,cls]) => {
-        const b = el("button",cls,t);
-        b.onclick = () => {
-          if(t === "C"){ atual="0"; anterior=null; op=null; novo=true; }
-          else if(t === "⌫"){ atual = atual.length>1 ? atual.slice(0,-1) : "0"; }
-          else if(t === "±"){ atual = atual.startsWith("-") ? atual.slice(1) : "-"+atual; }
-          else if(t === "%"){ atual = String(Number(atual)/100); }
-          else if("+−×÷".includes(t)){
-            if(op && !novo){ atual = String(calc(Number(anterior), Number(atual), op)); }
-            anterior = atual; op = t; novo = true;
-          } else if(t === "="){
-            if(op){ atual = String(calc(Number(anterior), Number(atual), op)); op=null; novo=true; }
-          } else {
-            if(novo){ atual = (t==="." ? "0." : t); novo = false; }
-            else if(!(t==="." && atual.includes("."))) atual += t;
-          }
-          if(atual !== "NaN" && atual !== "Infinity") mostra(); else { atual="0"; mostra(); }
-        };
-        keys.appendChild(b);
-      });
-      wrap.append(disp, keys);
-      body.appendChild(wrap);
-    }
-  },
-  {
-    id:"paint", nome:"Paint", em:"🎨", w:620, h:500,
-    build(body){
-      const wrap = el("div","paint");
-      const tools = el("div","tools");
-      const cores = ["#111827","#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7","#ffffff"];
-      let cor = "#111827", esp = 4;
-      cores.forEach((c,i) => {
-        const s = el("div","sw"+(i===0?" on":""));
-        s.style.background = c;
-        s.onclick = () => { cor = c; tools.querySelectorAll(".sw").forEach(x=>x.classList.remove("on")); s.classList.add("on"); };
-        tools.appendChild(s);
-      });
-      const range = el("input"); range.type="range"; range.min=1; range.max=26; range.value=4;
-      range.style.width = "110px";
-      range.oninput = () => esp = Number(range.value);
-      const limpar = el("button","chip","Limpar");
-      const baixar = el("button","chip","Baixar PNG");
-      tools.append(range, limpar, baixar);
-      const cv = el("canvas");
-      wrap.append(tools, cv);
-      body.appendChild(wrap);
-
-      const ctx = cv.getContext("2d");
-      function ajustar(){
-        const r = cv.getBoundingClientRect();
-        const img = ctx.getImageData(0,0,cv.width||1,cv.height||1);
-        cv.width = Math.max(1, r.width); cv.height = Math.max(1, r.height);
-        ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cv.width,cv.height);
-        try{ ctx.putImageData(img,0,0); }catch(e){}
-      }
-      setTimeout(ajustar, 30);
-      let desenhando = false, lx=0, ly=0;
-      const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
-      cv.addEventListener("pointerdown", e => { desenhando=true; [lx,ly]=pos(e); cv.setPointerCapture(e.pointerId); });
-      cv.addEventListener("pointermove", e => {
-        if(!desenhando) return;
-        const [x,y] = pos(e);
-        ctx.strokeStyle = cor; ctx.lineWidth = esp; ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(x,y); ctx.stroke();
-        lx=x; ly=y;
-      });
-      cv.addEventListener("pointerup", () => desenhando=false);
-      cv.addEventListener("pointerleave", () => desenhando=false);
-      limpar.onclick = () => { ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height); };
-      baixar.onclick = () => {
-        const a = document.createElement("a");
-        a.download = "desenho.png"; a.href = cv.toDataURL("image/png"); a.click();
-      };
-    }
-  },
-  {
-    id:"files", nome:"Explorador", em:"📁", w:600, h:420,
-    build(body){
-      const wrap = el("div","files");
-      const side = el("div","side");
-      const list = el("div","list");
-      wrap.append(side, list);
-      body.appendChild(wrap);
-      let atual = null;
-
-      const pastaBtn = el("button",null,"🏠 Início");
-      pastaBtn.onclick = () => { atual = null; render(); };
-      const novoArq = el("button",null,"📄 Novo arquivo");
-      const novaPasta = el("button",null,"📁 Nova pasta");
-      side.append(pastaBtn, novoArq, novaPasta);
-
-      function salvar(){ LS.set("files", state.files); }
-      function render(){
-        list.innerHTML = "";
-        const itens = state.files.filter(f => f.parent === atual);
-        if(!itens.length){
-          list.appendChild(el("div","tip","Pasta vazia. Crie um arquivo ou uma pasta no menu da esquerda."));
-        }
-        itens.forEach(f => {
-          const row = el("div","frow");
-          row.innerHTML = '<span>'+(f.type==="pasta"?"📁":"📄")+'</span><span>'+f.name+'</span>';
-          row.onclick = () => {
-            if(f.type === "pasta"){ atual = f.name; render(); }
-            else {
-              criarJanela({
-                id:"notas_"+f.name, nome:f.name, em:"📄", w:480, h:380,
-                build(b){
-                  const ta = el("textarea","np"); ta.value = f.content || "";
-                  ta.addEventListener("input", () => { f.content = ta.value; salvar(); });
-                  b.appendChild(ta);
-                }
-              });
-            }
-          };
-          row.oncontextmenu = e => {
-            e.preventDefault();
-            if(confirm("Apagar "+f.name+"?")){
-              state.files = state.files.filter(x => x !== f);
-              state.files.forEach(x => { if(x.parent === f.name) x.parent = atual; });
-              salvar(); render();
-            }
-          };
-          list.appendChild(row);
-        });
-      }
-      novoArq.onclick = () => {
-        const nome = prompt("Nome do arquivo:", "novo.txt");
-        if(!nome) return;
-        state.files.push({name:nome, type:"arquivo", parent:atual, content:""});
-        salvar(); render();
-      };
-      novaPasta.onclick = () => {
-        const nome = prompt("Nome da pasta:", "Nova pasta");
-        if(!nome) return;
-        state.files.push({name:nome, type:"pasta", parent:atual});
-        salvar(); render();
-      };
-      render();
-    }
-  },
-  {
-    id:"term", nome:"Terminal", em:"⌨️", w:600, h:400,
-    build(body){
-      const term = el("div","term");
-      const out = el("div");
-      const line = el("div");
-      const prompt = el("span",null,"user@virtualpc:~$ ");
-      const input = el("input");
-      line.append(prompt, input);
-      term.append(out, line);
-      body.appendChild(term);
-
-      const print = t => { out.appendChild(el("div",null,t)); term.scrollTop = term.scrollHeight; };
-      print("Virtual PC Terminal v1.0");
-      print("Digite 'help' para ver os comandos.");
-
-      const cmds = {
-        help(){ print("Comandos: help, dir, cd <pasta>, mkdir <nome>, echo <texto>, calc <conta>, date, whoami, ver, open <app>, cls, clear, reboot"); },
-        dir(){ const itens = state.files.filter(f=>f.parent===null).map(f=>(f.type==="pasta"?"[DIR] ":"      ")+f.name); print(itens.length?itens.join("\n"):"(vazio)"); },
-        mkdir(a){ if(!a) return print("uso: mkdir <nome>"); state.files.push({name:a,type:"pasta",parent:null}); LS.set("files",state.files); print("pasta criada: "+a); },
-        echo(a){ print(a || ""); },
-        calc(a){ try{ const r = Function("return ("+a.replace(/[^0-9+\-*/(). ]/g,"")+")")(); print(a+" = "+r); }catch(e){ print("conta inválida"); } },
-        date(){ print(new Date().toLocaleString("pt-BR")); },
-        whoami(){ print("usuario"); },
-        ver(){ print("Virtual PC 1.0 · engine web · build 2026.11"); },
-        open(a){ const app = APPS.find(x=>x.id===a || x.nome.toLowerCase()===String(a).toLowerCase()); if(app){ criarJanela(app); print("abrindo "+app.nome); } else print("app não encontrado: "+a); },
-        cls(){ out.innerHTML=""; }, clear(){ out.innerHTML=""; },
-        reboot(){ location.reload(); }
-      };
-      input.addEventListener("keydown", e => {
-        if(e.key !== "Enter") return;
-        const linha = input.value.trim();
-        input.value = "";
-        print("user@virtualpc:~$ " + linha);
-        const [cmd, ...resto] = linha.split(" ");
-        if(!cmd) return;
-        if(cmds[cmd]) cmds[cmd](resto.join(" "));
-        else print("comando não encontrado: "+cmd);
-      });
-      setTimeout(()=>input.focus(), 200);
-      term.onclick = () => input.focus();
-    }
-  },
-  {
-    id:"config", nome:"Configurações", em:"⚙️", w:520, h:480,
-    build(body){
-      const wrap = el("div","pad settings");
-      wrap.appendChild(el("div","tip","Papel de parede"));
-      const wg = el("div","wallgrid");
-      WALLS.forEach((w,i) => {
-        const d = el("div","wall"+(i===state.wallpaper?" on":""));
-        d.style.background = w;
-        d.onclick = () => { state.wallpaper = i; LS.set("wall", i); aplicarTema(); wg.querySelectorAll(".wall").forEach(x=>x.classList.remove("on")); d.classList.add("on"); };
-        wg.appendChild(d);
-      });
-      wrap.appendChild(wg);
-      wrap.appendChild(el("div","tip","Cor de destaque"));
-      const ac = el("div","accents");
-      ACCENTS.forEach(c => {
-        const d = el("div","acc"+(c===state.accent?" on":""));
-        d.style.background = c;
-        d.onclick = () => { state.accent = c; LS.set("accent", c); aplicarTema(); ac.querySelectorAll(".acc").forEach(x=>x.classList.remove("on")); d.classList.add("on"); };
-        ac.appendChild(d);
-      });
-      wrap.appendChild(ac);
-
-      const info = el("div","row");
-      info.innerHTML = "<span>Sistema</span><span>Virtual PC 1.0</span>";
-      const info2 = el("div","row");
-      info2.innerHTML = "<span>Armazenamento</span><span>"+state.files.length+" itens</span>";
-      const info3 = el("div","row");
-      info3.innerHTML = "<span>Anotações</span><span>"+(state.notes.length)+" caracteres</span>";
-      wrap.append(info, info2, info3);
-
-      const limpar = el("button","chip","Apagar todos os dados");
-      limpar.style.marginTop = "14px";
-      limpar.onclick = () => {
-        if(!confirm("Isso apaga arquivos, notas e preferências. Continuar?")) return;
-        ["wall","accent","files","notes"].forEach(k => { try{ localStorage.removeItem("vpc_"+k); }catch(e){} });
-        location.reload();
-      };
-      wrap.appendChild(limpar);
-      body.appendChild(wrap);
-    }
-  },
-  {
-    id:"sobre", nome:"Sobre", em:"💠", w:460, h:380,
-    build(body){
-      const d = el("div","pad");
-      d.innerHTML = '<div style="font-size:34px">💠</div>'+
-        '<h2 style="margin:10px 0 4px">Virtual PC</h2>'+
-        '<div class="tip">Um computador virtual que roda dentro do navegador, feito pro Brayan.</div>'+
-        '<div class="tip" style="margin-top:14px">Sistema: Virtual PC 1.0<br>Apps: bloco de notas, calculadora, paint, explorador, terminal, configurações<br>Arquivos salvos no próprio aparelho</div>';
-      body.appendChild(d);
-    }
-  }
+  { id:"steam", nome:"Steam", glifo:G("🎮","#0b1c33"), w:760, h:520 },
+  { id:"discord", nome:"Discord", glifo:G("💬","#5865f2"), w:720, h:500 },
+  { id:"nvidia", nome:"NVIDIA GeForce Experience", glifo:G("🟩","#0b3d1e"), w:700, h:480 },
+  { id:"cpuz", nome:"CPU-Z", glifo:G("🧩","#1b1f27"), w:640, h:470 },
+  { id:"sysinfo", nome:"System Info", glifo:G("⚙️","#2a2f3a"), w:620, h:460 },
+  { id:"roblox", nome:"Roblox Player", glifo:G("🟥","#1b1b1f"), w:700, h:470 },
+  { id:"ets2", nome:"Euro Truck Simulator 2", glifo:G("🚚","#123a5c"), w:720, h:480 },
+  { id:"waterfox", nome:"Waterfox", glifo:G("🦊","#1f4f8a"), w:760, h:500 },
+  { id:"telegram", nome:"Telegram", glifo:G("✈️","#1f8fd6"), w:680, h:470 },
+  { id:"sete", nome:"7-Zip", glifo:G("🗜️","#2a2f3a"), w:600, h:420 },
+  { id:"lixeira", nome:"Lixeira", glifo:G("🗑️","#2a2f3a"), w:560, h:400 },
+  { id:"explorador", nome:"Nova pasta", glifo:G("📁","#c9a227","#1a1400"), w:680, h:460 },
+  { id:"seguranca", nome:"Segurança do Windows", glifo:G("🛡️","#0e4a8a"), w:640, h:460 },
+  { id:"inspector", nome:"NVIDIA Profile Inspector", glifo:G("🎛️","#0b3d1e"), w:640, h:440 },
+  { id:"gameplay", nome:"GameManager", glifo:G("🕹️","#1d4ed8"), w:620, h:440 },
+  { id:"ftm", nome:"FTM", glifo:G("➡️","#2563eb"), w:580, h:400 },
+  { id:"valheim", nome:"Valheim", glifo:G("🪓","#3f2a1d"), w:680, h:450 },
+  { id:"config", nome:"Configurações", glifo:G("⚙️","#3a4150"), w:640, h:470 }
 ];
 
-/* ---------------------------------------------------------------- desktop + menu */
-function montarIcones(){
-  const box = $("icons");
-  box.innerHTML = "";
-  APPS.forEach(app => {
-    const i = el("div","icon");
-    i.innerHTML = '<div class="em">'+app.em+'</div><div class="nm">'+app.nome+'</div>';
-    i.onclick = () => criarJanela(app);
-    box.appendChild(i);
-  });
-}
-function montarMenu(){
-  const g = $("startGrid");
-  g.innerHTML = "";
-  APPS.forEach(app => {
-    const i = el("div","sitem");
-    i.innerHTML = '<div class="em">'+app.em+'</div><div class="nm">'+app.nome+'</div>';
-    i.onclick = () => { criarJanela(app); fecharMenu(); };
-    g.appendChild(i);
-  });
-}
-function abrirMenu(){ $("start").classList.add("on"); }
-function fecharMenu(){ $("start").classList.remove("on"); }
-$("startBtn").onclick = e => { e.stopPropagation(); $("start").classList.contains("on") ? fecharMenu() : abrirMenu(); };
-document.addEventListener("pointerdown", e => {
-  const s = $("start");
-  if(!s.classList.contains("on")) return;
-  if(!s.contains(e.target) && e.target !== $("startBtn")) fecharMenu();
-});
-$("btnReiniciar").onclick = () => location.reload();
+const SPECS = {
+  cpu:"Intel Core i7-13700K", nucleos:"16 núcleos · 24 threads", clock:"3.4 GHz (turbo 5.4 GHz)",
+  gpu:"NVIDIA GeForce RTX 5060", vram:"8 GB GDDR7", driver:"581.42",
+  ram:"32 GB DDR5 6000 MHz", placa:"ASUS ROG STRIX Z790-A", ssd:"1 TB NVMe Gen4",
+  so:"Windows 11 Pro 24H2", build:"26100.1742"
+};
 
-/* ---------------------------------------------------------------- relógio */
+/* ============ JANELAS ============ */
+let zTop = 10;
+const abertas = new Map();
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+
+function abrir(id){
+  const app = APPS.find(a=>a.id===id); if(!app) return;
+  if(abertas.has(id)){ const w=abertas.get(id); w.classList.remove("min"); focar(w); return; }
+  const w = el("div","janela");
+  const larg = Math.min(app.w||640, window.innerWidth-16);
+  const alt = Math.min(app.h||460, window.innerHeight-120);
+  w.style.width = larg+"px"; w.style.height = alt+"px";
+  w.style.left = Math.max(8, (window.innerWidth-larg)/2 + (abertas.size%4)*22 - 30)+"px";
+  w.style.top = Math.max(8, (window.innerHeight-alt)/2 - 40 + (abertas.size%4)*18)+"px";
+  w.style.zIndex = ++zTop;
+
+  const barra = el("div","titulo");
+  barra.innerHTML = `<div class="ico" style="background:${app.glifo.bg}">${app.glifo.t}</div>
+    <div class="nome">${app.nome}</div>
+    <div class="botoes">
+      <button class="minim">—</button><button class="maxi">▢</button><button class="fechar">✕</button>
+    </div>`;
+  const corpo = el("div","corpo");
+  w.append(barra, corpo);
+
+  barra.querySelector(".fechar").onclick = (e)=>{ e.stopPropagation(); fechar(id); };
+  barra.querySelector(".minim").onclick = (e)=>{ e.stopPropagation(); w.classList.add("min"); atualizarTarefas(); };
+  barra.querySelector(".maxi").onclick = (e)=>{ e.stopPropagation(); w.classList.toggle("max"); };
+  w.addEventListener("pointerdown", ()=>focar(w));
+  arrastar(w, barra);
+
+  document.getElementById("desktop").appendChild(w);
+  abertas.set(id, w);
+  RENDER[id](corpo);
+  focar(w); atualizarTarefas();
+}
+
+function focar(w){
+  [...abertas.values()].forEach(x=>{ x.style.zIndex = 5; x.classList.remove("foco"); });
+  w.style.zIndex = ++zTop; w.classList.add("foco");
+}
+
+function fechar(id){
+  const w = abertas.get(id); if(!w) return;
+  w.remove(); abertas.delete(id); atualizarTarefas();
+}
+
+function atualizarTarefas(){
+  const t = document.getElementById("tarefas"); t.innerHTML="";
+  abertas.forEach((w,id)=>{
+    const app = APPS.find(a=>a.id===id);
+    const b = el("div","tarefa"+(w.classList.contains("min")?"":" ativa"));
+    b.innerHTML = `<span style="font-size:14px">${app.glifo.t}</span><span>${app.nome.split(" ")[0]}</span><span class="pt"></span>`;
+    b.onclick = ()=>{ if(w.classList.contains("min")){ w.classList.remove("min"); focar(w); } else if(+w.style.zIndex===zTop){ w.classList.add("min"); } else { focar(w); } atualizarTarefas(); };
+    t.appendChild(b);
+  });
+}
+
+function arrastar(w, handle){
+  let ox=0, oy=0, ativo=false;
+  handle.addEventListener("pointerdown", e=>{
+    if(w.classList.contains("max")) return;
+    ativo=true; const r=w.getBoundingClientRect(); ox=e.clientX-r.left; oy=e.clientY-r.top;
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove", e=>{
+    if(!ativo) return;
+    let x=e.clientX-ox, y=e.clientY-oy;
+    x=Math.max(-40,Math.min(window.innerWidth-90,x));
+    y=Math.max(0,Math.min(window.innerHeight-90,y));
+    w.style.left=x+"px"; w.style.top=y+"px";
+  });
+  handle.addEventListener("pointerup", ()=> ativo=false);
+  handle.addEventListener("pointercancel", ()=> ativo=false);
+}
+
+/* ============ APPS ============ */
+const RENDER = {};
+
+RENDER.steam = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:700;letter-spacing:.5px">STEAM</div>
+      <div class="pill">BrayanRafael</div>
+    </div>
+    <div class="tabs"><button class="on">Loja</button><button>Biblioteca</button><button>Comunidade</button></div>
+    <div class="card">
+      <h4>Ofertas em destaque</h4>
+      <div class="gradeApps">
+        <div class="appCard" data-j="ets2"><div class="glifo" style="background:#123a5c">🚚</div>Euro Truck Simulator 2<br><span class="pill">R$ 19,99</span></div>
+        <div class="appCard" data-j="valheim"><div class="glifo" style="background:#3f2a1d">🪓</div>Valheim<br><span class="pill">R$ 37,49</span></div>
+        <div class="appCard" data-j="roblox"><div class="glifo" style="background:#1b1b1f">🟥</div>Roblox<br><span class="pill">Grátis</span></div>
+        <div class="appCard" data-j="ets2"><div class="glifo" style="background:#2b2f36">🏙️</div>Real City<br><span class="pill">Grátis</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Instalados (3)</h4>
+      <ul class="lista">
+        <li data-j="ets2">🚚 Euro Truck Simulator 2 <span class="pill" style="margin-left:auto">Jogar</span></li>
+        <li data-j="valheim">🪓 Valheim <span class="pill" style="margin-left:auto">Jogar</span></li>
+        <li data-j="roblox">🟥 Roblox <span class="pill" style="margin-left:auto">Jogar</span></li>
+      </ul>
+    </div>`;
+  c.querySelectorAll("[data-j]").forEach(n=> n.onclick=()=>abrir(n.dataset.j));
+};
+
+RENDER.discord = (c)=>{
+  c.innerHTML = `
+    <div class="chat" style="height:100%">
+      <div class="linha" style="gap:8px;margin-bottom:6px">
+        <div class="glifo" style="width:26px;height:26px;border-radius:50%;background:#5865f2;display:grid;place-items:center">#</div>
+        <div><b style="font-size:12.5px">geral</b><div style="font-size:10.5px;color:#9fb0c3">12 membros online</div></div>
+      </div>
+      <div class="msgs" id="dc-msgs">
+        <div class="msg"><b>Igor</b> · 21:02<br>alguém testou o mapa novo?</div>
+        <div class="msg"><b>Brayan</b> · 21:03<br>testei, a ilha ficou top</div>
+        <div class="msg eu">Você · 21:04<br>bora jogar umas 22h</div>
+        <div class="msg"><b>Lucas</b> · 21:05<br>fechado, entro no server</div>
+      </div>
+      <div class="campo"><input id="dc-in" placeholder="Conversar em #geral"><button class="btn" id="dc-env">Enviar</button></div>
+    </div>`;
+  const env = ()=>{
+    const i=c.querySelector("#dc-in"), v=i.value.trim(); if(!v) return;
+    const m=el("div","msg eu",`<b>Você</b> · agora<br>${v.replace(/</g,"&lt;")}`);
+    const msgs=c.querySelector("#dc-msgs"); msgs.appendChild(m); msgs.scrollTop=1e9; i.value="";
+  };
+  c.querySelector("#dc-env").onclick=env;
+  c.querySelector("#dc-in").addEventListener("keydown",e=>{ if(e.key==="Enter") env(); });
+};
+
+RENDER.nvidia = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:8px">
+      <div style="font-weight:700;color:#76b900">GEFORCE EXPERIENCE</div>
+      <div class="pill">Driver 581.42 · atualizado</div>
+    </div>
+    <div class="card">
+      <h4>Seu hardware</h4>
+      <div class="kv"><span>GPU</span><b>${SPECS.gpu}</b></div>
+      <div class="kv"><span>Memória</span><b>${SPECS.vram}</b></div>
+      <div class="kv"><span>Driver</span><b>${SPECS.driver}</b></div>
+    </div>
+    <div class="card">
+      <h4>Jogos otimizados</h4>
+      <ul class="lista">
+        <li>🚚 Euro Truck Simulator 2 <span class="pill" style="margin-left:auto">Otimizado</span></li>
+        <li>🪓 Valheim <span class="pill" style="margin-left:auto">Otimizado</span></li>
+        <li>🟥 Roblox <span class="pill" style="margin-left:auto">Otimizar</span></li>
+      </ul>
+      <button class="btn green" id="nv-ot" style="margin-top:10px">Otimizar tudo</button>
+      <div id="nv-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>
+    </div>`;
+  c.querySelector("#nv-ot").onclick = ()=>{
+    c.querySelector("#nv-res").textContent = "Aplicando perfil: textura alta, sombra média, DLSS ligado… concluído.";
+  };
+};
+
+RENDER.cpuz = (c)=>{
+  const abas = ["CPU","Placa-mãe","Memória","Gráficos"];
+  c.innerHTML = `
+    <div class="tabs" id="cz-tabs">${abas.map((a,i)=>`<button class="${i===0?"on":""}" data-a="${i}">${a}</button>`).join("")}</div>
+    <div id="cz-corpo"></div>`;
+  const conteudo = [
+    `<div class="card"><h4>Processador</h4>
+      <div class="kv"><span>Nome</span><b>${SPECS.cpu}</b></div>
+      <div class="kv"><span>Núcleos</span><b>${SPECS.nucleos}</b></div>
+      <div class="kv"><span>Clock</span><b>${SPECS.clock}</b></div>
+      <div class="kv"><span>Socket</span><b>LGA 1700</b></div>
+      <div style="margin-top:8px;font-size:11.5px;color:#9fb0c3">Uso da CPU</div>
+      <div class="barra"><i style="width:34%"></i></div>
+    </div>`,
+    `<div class="card"><h4>Placa-mãe</h4>
+      <div class="kv"><span>Modelo</span><b>${SPECS.placa}</b></div>
+      <div class="kv"><span>Chipset</span><b>Intel Z790</b></div>
+      <div class="kv"><span>BIOS</span><b>2402 (2026)</b></div>
+      <div class="kv"><span>Armazenamento</span><b>${SPECS.ssd}</b></div>
+    </div>`,
+    `<div class="card"><h4>Memória</h4>
+      <div class="kv"><span>Total</span><b>${SPECS.ram}</b></div>
+      <div class="kv"><span>Pente 1</span><b>16 GB DDR5 6000</b></div>
+      <div class="kv"><span>Pente 2</span><b>16 GB DDR5 6000</b></div>
+      <div style="margin-top:8px;font-size:11.5px;color:#9fb0c3">Em uso</div>
+      <div class="barra"><i style="width:42%"></i></div>
+    </div>`,
+    `<div class="card"><h4>Gráficos</h4>
+      <div class="kv"><span>GPU</span><b>${SPECS.gpu}</b></div>
+      <div class="kv"><span>Memória</span><b>${SPECS.vram}</b></div>
+      <div class="kv"><span>Driver</span><b>${SPECS.driver}</b></div>
+      <div class="kv"><span>DirectX</span><b>12 Ultimate</b></div>
+      <div class="kv"><span>Resolução</span><b>1920x1080 @ 144 Hz</b></div>
+      <div class="aviso" style="margin-top:10px">Leitura simulada de hardware dentro do Virtual PC.</div>
+    </div>`
+  ];
+  const alvo = c.querySelector("#cz-corpo");
+  const mostrar = i => alvo.innerHTML = conteudo[i];
+  c.querySelectorAll("#cz-tabs button").forEach(b=> b.onclick = ()=>{
+    c.querySelectorAll("#cz-tabs button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); mostrar(+b.dataset.a);
+  });
+  mostrar(0);
+};
+
+RENDER.sysinfo = (c)=>{
+  c.innerHTML = `
+    <div class="card">
+      <h4>Especificações do dispositivo</h4>
+      <div class="kv"><span>Nome do dispositivo</span><b>BRAYAN-PC</b></div>
+      <div class="kv"><span>Processador</span><b>${SPECS.cpu}</b></div>
+      <div class="kv"><span>Memória RAM instalada</span><b>${SPECS.ram}</b></div>
+      <div class="kv"><span>Placa de vídeo</span><b>${SPECS.gpu}</b></div>
+      <div class="kv"><span>Memória de vídeo</span><b>${SPECS.vram}</b></div>
+      <div class="kv"><span>Armazenamento</span><b>${SPECS.ssd}</b></div>
+      <div class="kv"><span>Edição</span><b>${SPECS.so}</b></div>
+      <div class="kv"><span>Compilação</span><b>${SPECS.build}</b></div>
+    </div>
+    <div class="card">
+      <h4>Desempenho</h4>
+      <div style="font-size:11.5px;color:#9fb0c3">CPU</div><div class="barra"><i style="width:31%"></i></div>
+      <div style="font-size:11.5px;color:#9fb0c3;margin-top:8px">Memória</div><div class="barra"><i style="width:44%"></i></div>
+      <div style="font-size:11.5px;color:#9fb0c3;margin-top:8px">GPU</div><div class="barra"><i style="width:62%"></i></div>
+    </div>`;
+};
+
+RENDER.roblox = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:700">ROBLOX</div><div class="pill">BrayanRafael</div>
+    </div>
+    <div class="gradeApps">
+      <div class="appCard"><div class="glifo" style="background:#c62828">🏙️</div>Brookhaven</div>
+      <div class="appCard"><div class="glifo" style="background:#1e3a8a">🚓</div>Jailbreak</div>
+      <div class="appCard"><div class="glifo" style="background:#0f766e">🏝️</div>Island Royale</div>
+      <div class="appCard"><div class="glifo" style="background:#7c3aed">⚔️</div>Blox Fruits</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h4>Servidor</h4>
+      <div class="kv"><span>Ping</span><b>28 ms</b></div>
+      <div class="kv"><span>Região</span><b>BR · São Paulo</b></div>
+      <button class="btn" style="margin-top:10px" id="rb-jogar">Entrar no jogo</button>
+      <div id="rb-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>
+    </div>`;
+  c.querySelector("#rb-jogar").onclick = ()=> c.querySelector("#rb-res").textContent = "Carregando mundo… conectado ao servidor BR-12.";
+};
+
+RENDER.ets2 = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:8px">
+      <b style="font-size:12.5px">EURO TRUCK SIMULATOR 2</b>
+      <span class="pill" id="et-info">0 km</span>
+    </div>
+    <canvas id="et-cv" width="640" height="300"></canvas>
+    <div class="linha" style="margin-top:10px;gap:8px">
+      <button class="btn ghost" id="et-esq">◀ Esquerda</button>
+      <button class="btn ghost" id="et-dir">Direita ▶</button>
+      <button class="btn" id="et-parar" style="margin-left:auto">Parar</button>
+    </div>
+    <div style="font-size:11.5px;color:#9fb0c3;margin-top:8px">Setas do teclado ou os botões. Desvie dos cones.</div>`;
+  const cv = c.querySelector("#et-cv"), ctx = cv.getContext("2d");
+  let x = 320, alvo = 320, dist = 0, obst = [], t = 0, rodando = true;
+  const W = cv.width, H = cv.height;
+  const tecla = e => {
+    if(e.key==="ArrowLeft") alvo -= 42;
+    if(e.key==="ArrowRight") alvo += 42;
+    alvo = Math.max(90, Math.min(W-90, alvo));
+  };
+  window.addEventListener("keydown", tecla);
+  c.querySelector("#et-esq").onclick = ()=>{ alvo=Math.max(90,alvo-46); };
+  c.querySelector("#et-dir").onclick = ()=>{ alvo=Math.min(W-90,alvo+46); };
+  c.querySelector("#et-parar").onclick = ()=>{ rodando=!rodando; c.querySelector("#et-parar").textContent = rodando?"Parar":"Continuar"; };
+  function loop(){
+    if(!c.isConnected){ window.removeEventListener("keydown", tecla); return; }
+    t++;
+    if(rodando){
+      dist += 0.35;
+      x += (alvo - x) * 0.12;
+      if(t % 34 === 0) obst.push({ x: 90 + Math.random()*(W-180), y: -30 });
+      obst.forEach(o => o.y += 3.4);
+      obst = obst.filter(o => o.y < H + 40);
+      obst.forEach(o => { if(o.y > H-120 && o.y < H-40 && Math.abs(o.x-x) < 34){ dist = Math.max(0, dist-40); o.y = H+99; } });
+      c.querySelector("#et-info").textContent = Math.round(dist) + " km";
+    }
+    // céu / asfalto
+    ctx.fillStyle = "#0a1420"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#1b2634"; ctx.fillRect(0,0,W,90);
+    ctx.fillStyle = "#111820"; ctx.fillRect(0,90,W,H-90);
+    ctx.fillStyle = "#0d141c";
+    ctx.beginPath(); ctx.moveTo(70,90); ctx.lineTo(W-70,90); ctx.lineTo(W-20,H); ctx.lineTo(20,H); ctx.fill();
+    // faixas
+    ctx.strokeStyle = "#e8eef7"; ctx.lineWidth = 4;
+    for(let i=0;i<7;i++){
+      const yy = 90 + ((t*3.4 + i*54) % (H-90));
+      const k = (yy-90)/(H-90);
+      const cx = W/2;
+      ctx.beginPath(); ctx.moveTo(cx-4-k*8, yy); ctx.lineTo(cx+4+k*8, yy+16); ctx.stroke();
+    }
+    // cones
+    obst.forEach(o=>{
+      ctx.fillStyle = "#ff8a3d"; ctx.beginPath();
+      ctx.moveTo(o.x, o.y); ctx.lineTo(o.x-11, o.y+22); ctx.lineTo(o.x+11, o.y+22); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(o.x-7, o.y+12, 14, 3);
+    });
+    // caminhão
+    ctx.fillStyle = "#2f6fe0"; ctx.fillRect(x-30, H-96, 60, 46);
+    ctx.fillStyle = "#1b4fa8"; ctx.fillRect(x-30, H-96, 60, 12);
+    ctx.fillStyle = "#9fd8ff"; ctx.fillRect(x-22, H-84, 44, 16);
+    ctx.fillStyle = "#0b0f16"; ctx.fillRect(x-30, H-50, 14, 12); ctx.fillRect(x+16, H-50, 14, 12);
+    requestAnimationFrame(loop);
+  }
+  loop();
+};
+
+RENDER.waterfox = (c)=>{
+  c.innerHTML = `
+    <div class="campo" style="margin-bottom:10px">
+      <input id="wf-url" value="https://inicio.local">
+      <button class="btn" id="wf-ir">Ir</button>
+    </div>
+    <div class="card" id="wf-pag">
+      <h4>Página inicial</h4>
+      <p style="color:#9fb0c3;font-size:12px">Bem-vindo ao Waterfox do Virtual PC. Digite um endereço fictício como <b>loja.local</b>, <b>noticias.local</b> ou <b>jogos.local</b>.</p>
+    </div>`;
+  const paginas = {
+    "https://loja.local": `<h4>Loja virtual</h4><div class="gradeApps">
+        <div class="appCard"><div class="glifo" style="background:#123a5c">🚚</div>ETS 2</div>
+        <div class="appCard"><div class="glifo" style="background:#3f2a1d">🪓</div>Valheim</div>
+        <div class="appCard"><div class="glifo" style="background:#1d4ed8">🖥️</div>RTX 5060</div></div>`,
+    "https://noticias.local": `<h4>Notícias</h4><div class="kv"><span>Nova RTX 5060 chega com 8 GB GDDR7</span><b>hoje</b></div>
+        <div class="kv"><span>Atualização do Windows 11 traz IA local</span><b>ontem</b></div>`,
+    "https://jogos.local": `<h4>Jogos</h4><p style="color:#9fb0c3;font-size:12px">Abre o Steam pra ver a biblioteca.</p>
+        <button class="btn" id="wf-steam">Abrir Steam</button>`
+  };
+  const ir = ()=>{
+    let u = c.querySelector("#wf-url").value.trim();
+    if(!u.startsWith("http")) u = "https://" + u;
+    const p = paginas[u];
+    c.querySelector("#wf-pag").innerHTML = p || `<h4>Não foi possível acessar</h4><p style="color:#9fb0c3;font-size:12px">${u} não existe neste navegador simulado.</p>`;
+    const s = c.querySelector("#wf-steam"); if(s) s.onclick = ()=>abrir("steam");
+  };
+  c.querySelector("#wf-ir").onclick = ir;
+  c.querySelector("#wf-url").addEventListener("keydown", e=>{ if(e.key==="Enter") ir(); });
+};
+
+RENDER.telegram = (c)=>{
+  c.innerHTML = `
+    <div class="chat" style="height:100%">
+      <div class="linha" style="margin-bottom:6px"><b style="font-size:12.5px">Grupo · Kryno Devs</b><span class="pill" style="margin-left:auto">4 online</span></div>
+      <div class="msgs" id="tg-msgs">
+        <div class="msg"><b>Igor</b> · 19:40<br>subi a v2 do mapa</div>
+        <div class="msg"><b>Brayan</b> · 19:41<br>baixando pra testar</div>
+        <div class="msg eu">Você · 19:42<br>manda o link</div>
+      </div>
+      <div class="campo"><input id="tg-in" placeholder="Mensagem"><button class="btn" id="tg-env">Enviar</button></div>
+    </div>`;
+  const env = ()=>{
+    const i=c.querySelector("#tg-in"), v=i.value.trim(); if(!v) return;
+    c.querySelector("#tg-msgs").appendChild(el("div","msg eu",`<b>Você</b> · agora<br>${v.replace(/</g,"&lt;")}`));
+    i.value=""; const m=c.querySelector("#tg-msgs"); m.scrollTop=1e9;
+  };
+  c.querySelector("#tg-env").onclick=env;
+  c.querySelector("#tg-in").addEventListener("keydown",e=>{ if(e.key==="Enter") env(); });
+};
+
+RENDER.sete = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:8px"><b>7-Zip 24.09</b><span class="pill">x64</span></div>
+    <div class="card">
+      <div class="kv"><span>📦 mapa_ilha_v2.zip</span><b>18,4 MB</b></div>
+      <div class="kv"><span>📦 boomer_shooter.apk</span><b>52,1 MB</b></div>
+      <div class="kv"><span>📦 real-city-beta.apk</span><b>24,7 MB</b></div>
+      <div class="kv"><span>📦 backup_gm.7z</span><b>838 MB</b></div>
+    </div>
+    <button class="btn" id="sz-ext">Extrair para…</button>
+    <div id="sz-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>`;
+  c.querySelector("#sz-ext").onclick = ()=>{
+    const r=c.querySelector("#sz-res"); r.textContent="Extraindo…";
+    setTimeout(()=> r.textContent = "Concluído: 4 arquivos extraídos em C:\\Users\\Brayan\\Downloads", 900);
+  };
+};
+
+RENDER.lixeira = (c)=>{
+  c.innerHTML = `<div class="card"><h4>Lixeira</h4>
+    <div class="kv"><span>🗑️ setup_antigo.exe</span><b>12,3 MB</b></div>
+    <div class="kv"><span>🗑️ print_2025.png</span><b>2,1 MB</b></div></div>
+    <button class="btn red" id="lx-esv">Esvaziar lixeira</button>
+    <div id="lx-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>`;
+  c.querySelector("#lx-esv").onclick = ()=>{ c.querySelector("#lx-res").textContent="Lixeira esvaziada."; };
+};
+
+RENDER.explorador = (c)=>{
+  const arquivos = LS.get("arquivos", ["Documentos","Downloads","Imagens","Projetos"]);
+  c.innerHTML = `
+    <div class="linha" style="margin-bottom:8px"><span class="pill">C:\\Users\\Brayan</span>
+      <button class="btn ghost" id="ex-nova" style="margin-left:auto">Nova pasta</button></div>
+    <div class="card"><ul class="lista" id="ex-lista"></ul></div>
+    <div style="font-size:11.5px;color:#9fb0c3">Toque para abrir · segure para apagar</div>`;
+  const lista = c.querySelector("#ex-lista");
+  const desenhar = ()=>{
+    lista.innerHTML="";
+    arquivos.forEach((n,i)=>{
+      const li = el("li",null,`📁 ${n}`);
+      li.onclick = ()=> abrir("explorador");
+      let timer=null;
+      li.onpointerdown = ()=>{ timer=setTimeout(()=>{ arquivos.splice(i,1); LS.set("arquivos",arquivos); desenhar(); }, 650); };
+      li.onpointerup = ()=> clearTimeout(timer);
+      li.onpointerleave = ()=> clearTimeout(timer);
+      lista.appendChild(li);
+    });
+  };
+  desenhar();
+  c.querySelector("#ex-nova").onclick = ()=>{
+    const n = prompt("Nome da pasta:", "Nova pasta " + (arquivos.length+1));
+    if(n){ arquivos.push(n); LS.set("arquivos",arquivos); desenhar(); }
+  };
+};
+
+RENDER.seguranca = (c)=>{
+  c.innerHTML = `
+    <div class="card"><h4>🛡️ Proteção contra vírus e ameaças</h4>
+      <div class="kv"><span>Status</span><b style="color:#4ade80">Protegido</b></div>
+      <div class="kv"><span>Última verificação</span><b>hoje, 09:12</b></div>
+      <button class="btn" id="sg-ver" style="margin-top:10px">Verificação rápida</button>
+      <div id="sg-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>
+    </div>
+    <div class="card"><h4>Firewall e rede</h4>
+      <div class="kv"><span>Firewall</span><b style="color:#4ade80">Ativo</b></div>
+      <div class="kv"><span>Rede</span><b>Wi-Fi · 5 GHz</b></div></div>`;
+  c.querySelector("#sg-ver").onclick = ()=>{
+    const r=c.querySelector("#sg-res"); r.textContent="Verificando…";
+    setTimeout(()=> r.textContent="Nenhuma ameaça encontrada (1.284 arquivos).", 1200);
+  };
+};
+
+RENDER.inspector = (c)=>{
+  c.innerHTML = `
+    <div class="card"><h4>Perfil de driver</h4>
+      <div class="kv"><span>Anti-aliasing</span><b>8x MSAA</b></div>
+      <div class="kv"><span>Filtro anisotrópico</span><b>16x</b></div>
+      <div class="kv"><span>V-Sync</span><b>Forçado</b></div>
+      <div class="kv"><span>Limite de FPS</span><b>144</b></div>
+      <button class="btn green" id="ip-apl" style="margin-top:10px">Aplicar</button>
+      <div id="ip-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div>
+    </div>`;
+  c.querySelector("#ip-apl").onclick = ()=> c.querySelector("#ip-res").textContent="Perfil aplicado ao executável.";
+};
+
+RENDER.gameplay = (c)=>{
+  c.innerHTML = `
+    <div class="card"><h4>GameManager</h4>
+      <div class="kv"><span>Jogos instalados</span><b>6</b></div>
+      <div class="kv"><span>Espaço usado</span><b>184 GB</b></div>
+      <div class="kv"><span>Tempo jogado</span><b>312 h</b></div></div>
+    <div class="card"><h4>Favoritos</h4>
+      <ul class="lista"><li data-j="ets2">🚚 ETS 2</li><li data-j="valheim">🪓 Valheim</li><li data-j="roblox">🟥 Roblox</li></ul></div>`;
+  c.querySelectorAll("[data-j]").forEach(n=> n.onclick=()=>abrir(n.dataset.j));
+};
+
+RENDER.ftm = (c)=>{
+  c.innerHTML = `<div class="card"><h4>FTM · Gerenciador de tráfego</h4>
+    <div class="kv"><span>Download</span><b>142 Mbps</b></div>
+    <div class="kv"><span>Upload</span><b>58 Mbps</b></div>
+    <div class="kv"><span>Latência</span><b>11 ms</b></div></div>
+    <div class="card"><h4>Uso agora</h4><div class="barra"><i style="width:26%"></i></div></div>`;
+};
+
+RENDER.valheim = (c)=>{
+  c.innerHTML = `
+    <div class="linha" style="justify-content:space-between;margin-bottom:10px"><b>VALHEIM</b><span class="pill">Mundo: BrayanLand</span></div>
+    <div class="card"><h4>Personagem</h4>
+      <div class="kv"><span>Nível</span><b>42</b></div>
+      <div class="kv"><span>Vida</span><b>148 / 148</b></div>
+      <div class="kv"><span>Bioma atual</span><b>Planícies</b></div>
+      <button class="btn" id="vh-ent" style="margin-top:10px">Entrar no mundo</button>
+      <div id="vh-res" style="font-size:11.5px;color:#9fb0c3;margin-top:8px"></div></div>`;
+  c.querySelector("#vh-ent").onclick = ()=> c.querySelector("#vh-res").textContent="Conectando ao servidor dedicado… 3 jogadores online.";
+};
+
+RENDER.config = (c)=>{
+  const papeis = [["azul","#0a1a30"],["roxo","#1a0f2e"],["verde","#0b2318"],["grafite","#14171c"]];
+  c.innerHTML = `
+    <div class="card"><h4>Papel de parede</h4>
+      <div class="linha" style="flex-wrap:wrap;gap:8px">
+        ${papeis.map(([n,cor])=>`<button class="btn ghost" data-p="${n}" style="background:${cor};border:1px solid rgba(255,255,255,.2)">${n}</button>`).join("")}
+      </div>
+    </div>
+    <div class="card"><h4>Sistema</h4>
+      <div class="kv"><span>Edição</span><b>${SPECS.so}</b></div>
+      <div class="kv"><span>Processador</span><b>${SPECS.cpu}</b></div>
+      <div class="kv"><span>Memória</span><b>${SPECS.ram}</b></div>
+      <div class="kv"><span>GPU</span><b>${SPECS.gpu}</b></div>
+    </div>
+    <button class="btn red" id="cf-reset">Restaurar padrão</button>`;
+  c.querySelectorAll("[data-p]").forEach(b=> b.onclick = ()=>{
+    const n = b.dataset.p;
+    const cores = { azul:"#0a1a30", roxo:"#1a0f2e", verde:"#0b2318", grafite:"#14171c" };
+    document.getElementById("desktop").style.background =
+      `radial-gradient(1200px 700px at 72% 18%, ${cores[n]} 0%, transparent 60%), linear-gradient(160deg, ${cores[n]}, #040c16)`;
+    LS.set("parede", n);
+  });
+  c.querySelector("#cf-reset").onclick = ()=>{ localStorage.removeItem("win11_arquivos"); };
+};
+
+/* ============ DESKTOP / BARRA ============ */
+function desenharIcones(){
+  const g = document.getElementById("icones"); g.innerHTML="";
+  APPS.forEach(app=>{
+    const d = el("div","icone");
+    d.innerHTML = `<div class="glifo" style="background:${app.glifo.bg};color:${app.glifo.fg}">${app.glifo.t}</div><span>${app.nome}</span>`;
+    d.onclick = ()=> abrir(app.id);
+    g.appendChild(d);
+  });
+}
+
+function desenharIniciar(){
+  const g = document.getElementById("gradeIniciar"); g.innerHTML="";
+  APPS.forEach(app=>{
+    const d = el("div","imApp");
+    d.innerHTML = `<div class="glifo" style="background:${app.glifo.bg};color:${app.glifo.fg}">${app.glifo.t}</div><span>${app.nome}</span>`;
+    d.onclick = ()=>{ abrir(app.id); document.getElementById("iniciarMenu").classList.remove("on"); };
+    g.appendChild(d);
+  });
+}
+
 function relogio(){
   const d = new Date();
-  $("clock").innerHTML = "<b>"+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"</b>"+
-    "<span>"+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})+"</span>";
+  const h = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  document.getElementById("hora").textContent = h;
+  document.getElementById("data").textContent = d.toLocaleDateString("pt-BR");
 }
-setInterval(relogio, 1000); relogio();
 
-/* ---------------------------------------------------------------- boot */
-aplicarTema();
-montarIcones();
-montarMenu();
-$("userTag").textContent = "👤 " + (LS.get("user","usuario"));
-setTimeout(() => {
-  const b = $("boot");
-  b.style.opacity = "0";
-  setTimeout(()=>b.remove(), 520);
-}, 1500);
+/* ============ EVENTOS ============ */
+document.getElementById("iniciar").onclick = (e)=>{ e.stopPropagation(); document.getElementById("iniciarMenu").classList.toggle("on"); };
+document.getElementById("buscaBarra").onclick = ()=>{ document.getElementById("iniciarMenu").classList.add("on"); document.getElementById("buscaIniciar").focus(); };
+document.getElementById("buscaIniciar").addEventListener("input", (e)=>{
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("#gradeIniciar .imApp").forEach(n=>{
+    n.style.display = n.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+document.getElementById("desligar").onclick = ()=>{
+  document.getElementById("boot").classList.remove("off");
+  setTimeout(()=>{ document.getElementById("boot").classList.add("off"); }, 2600);
+};
+document.getElementById("mostrarArea").onclick = ()=>{
+  abertas.forEach((w,id)=> w.classList.add("min")); atualizarTarefas();
+};
+document.getElementById("desktop").addEventListener("contextmenu", (e)=>{
+  if(e.target.closest(".janela")) return;
+  e.preventDefault();
+  const m = document.getElementById("ctx");
+  m.style.left = Math.min(e.clientX, window.innerWidth-200)+"px";
+  m.style.top = Math.min(e.clientY, window.innerHeight-190)+"px";
+  m.classList.add("on");
+});
+document.getElementById("ctx").addEventListener("click", (e)=>{
+  const a = e.target.dataset.acao; if(!a) return;
+  document.getElementById("ctx").classList.remove("on");
+  if(a==="pasta") abrir("explorador");
+  if(a==="personalizar" || a==="config") abrir("config");
+  if(a==="atualizar") desenharIcones();
+});
+document.addEventListener("click", (e)=>{
+  if(!e.target.closest("#ctx")) document.getElementById("ctx").classList.remove("on");
+  if(!e.target.closest("#iniciarMenu") && !e.target.closest("#iniciar") && !e.target.closest("#buscaBarra"))
+    document.getElementById("iniciarMenu").classList.remove("on");
+});
+window.addEventListener("resize", ()=>{
+  abertas.forEach(w=>{
+    const r = w.getBoundingClientRect();
+    if(r.right > window.innerWidth) w.style.left = Math.max(0, window.innerWidth-r.width-8)+"px";
+    if(r.bottom > window.innerHeight-56) w.style.top = Math.max(0, window.innerHeight-56-r.height-8)+"px";
+  });
+});
 
-// duplo toque no desktop abre o menu
-$("desktop").addEventListener("dblclick", abrirMenu);
-})();
+/* ============ INICIALIZAÇÃO ============ */
+desenharIcones();
+desenharIniciar();
+relogio();
+setInterval(relogio, 10000);
+setTimeout(()=> document.getElementById("boot").classList.add("off"), 2200);
 </script>
 </body>
 </html>
